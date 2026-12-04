@@ -574,7 +574,7 @@
                         <div id="documentosSelecaoProcessamento" style="display:none;margin-top:16px;padding:14px;background:#fff;border:1px solid #dbe4ee;border-radius:9px">
                             <strong style="display:block;color:#1e3a5f;margin-bottom:10px">Escolha os documentos que deseja cruzar</strong>
                             <div class="form-row" style="align-items:end">
-                                <div class="form-group"><label for="seletorHiscns">HISCONSIG a utilizar</label><select id="seletorHiscns" style="width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:6px"></select></div>
+                                <div class="form-group"><label for="seletorHiscns">HISCONSIG a utilizar (selecione um ou vários)</label><select id="seletorHiscns" multiple size="4" style="width:100%;min-height:108px;padding:10px;border:1px solid #cbd5e1;border-radius:6px"></select><small style="display:block;color:#64748b;margin-top:5px">Marque todos os extratos que deseja considerar. Use Ctrl (Windows) ou Command (Mac) para ajustar a seleção.</small></div>
                                 <div class="form-group"><label for="seletorHiscre">HISCRE / benefício a utilizar</label><select id="seletorHiscre" style="width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:6px"></select></div>
                             </div>
                             <button class="btn btn-success" type="button" onclick="processarDocumentosSelecionados()" style="width:auto">Processar HISCONSIG + HISCRE selecionados</button>
@@ -1330,10 +1330,11 @@ Registre aqui observações que deverão constar no relatório PDF."></textarea>
             const judiciais=docs.filter(d=>['SENTENCA','DECISAO','ACORDAO','DESPACHO'].includes(d.tipo)).sort((a,b)=>compararDatasBR(a.dataDocumento,b.dataDocumento));
             const preH= document.getElementById('seletorHiscns');
             const preC= document.getElementById('seletorHiscre');
-            const oldH=preH.value, oldC=preC.value;
+            const oldH=[...preH.selectedOptions].map(o=>o.value), oldC=preC.value;
             preH.innerHTML=hiscns.map(d=>`<option value="${d.indice}">${escaparHTMLDecisao(d.file.name)} — ${d.nome||'titular não localizado'} · ${d.paginas} pág.</option>`).join('');
             preC.innerHTML=hiscres.map(d=>`<option value="${d.indice}">${escaparHTMLDecisao(d.file.name)} — ${d.beneficio} · ${d.nome||'titular não localizado'} · ${d.nb||'NB não localizado'}</option>`).join('');
-            if(hiscns.some(d=>String(d.indice)===oldH))preH.value=oldH;
+            const preservar=oldH.filter(v=>hiscns.some(d=>String(d.indice)===v));
+            [...preH.options].forEach(o=>o.selected=preservar.length?preservar.includes(o.value):true);
             if(hiscres.some(d=>String(d.indice)===oldC))preC.value=oldC;
             selecao.style.display=(hiscns.length&&hiscres.length)?'block':'none';
             judicial.innerHTML=judiciais.length?`<div style="padding:12px;border:1px solid #dbe4ee;border-radius:9px;background:#fff"><strong style="color:#1e3a5f">Documentos judiciais — ordem cronológica</strong><div style="font-size:12px;color:#64748b;margin:4px 0 8px">Cada peça é analisada individualmente. A sentença, decisões e acórdãos permanecem separados.</div>${judiciais.map(d=>`<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:9px 0;border-top:1px solid #edf1f5"><div style="flex:1;min-width:180px"><strong>${escaparHTMLDecisao(rotuloTipoDocumento(d.tipo))}</strong><div style="font-size:12px;color:#64748b">${escaparHTMLDecisao(d.file.name)} · ${d.dataDocumento||'data não localizada'} · ${d.paginas} pág.</div></div><button class="btn btn-primary" style="width:auto;margin:0;padding:7px 11px" onclick="analisarArquivoJudicial(${d.indice})">Analisar esta peça</button></div>`).join('')}</div>`:'';
@@ -1383,15 +1384,43 @@ Registre aqui observações que deverão constar no relatório PDF."></textarea>
                 out.innerHTML='<div class="warning-box">Não foi possível classificar todos os PDFs. Confira se os arquivos não estão protegidos ou digitalizados sem camada de texto.</div>';
             }
         }
-        function processarDocumentosSelecionados(){
-            const hi=Number(document.getElementById('seletorHiscns').value);
+        async function processarDocumentosSelecionados(){
+            const seletorH=document.getElementById('seletorHiscns');
+            const selecionados=[...seletorH.selectedOptions].map(o=>Number(o.value));
             const ci=Number(document.getElementById('seletorHiscre').value);
-            const h=documentosUnificadosInfo.find(d=>d.indice===hi&&d.tipo==='HISCONSIG');
-            const c=documentosUnificadosInfo.find(d=>d.indice===ci&&d.tipo==='HISCRE');
-            if(!h||!c){alert('Selecione um HISCONSIG e um HISCRE identificados.');return;}
-            atribuirArquivoInput('hiscnsInput',h.file);
-            atribuirArquivoInput('hiscreConsigInput',c.file);
-            lerDocumentosConsignado();
+            const hiscns=selecionados.map(i=>documentosUnificadosInfo.find(d=>d.indice===i&&d.tipo==='HISCONSIG')).filter(Boolean);
+            const hiscre=documentosUnificadosInfo.find(d=>d.indice===ci&&d.tipo==='HISCRE');
+            if(!hiscns.length||!hiscre){alert('Selecione pelo menos um HISCONSIG e um HISCRE identificado.');return;}
+            const status=document.getElementById('consigStatus');
+            try{
+                status.textContent='Conferindo os titulares dos HISCONSIG selecionados...';
+                const dados=await Promise.all(hiscns.map(async d=>({doc:d,paginas:await obterPaginasPDF(d.file)})));
+                const nomes=dados.map(x=>extrairNomeDocumento(x.paginas,'HISCONSIG')).filter(Boolean);
+                const normalizarNome=n=>String(n||'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toUpperCase().replace(/[^A-Z]/g,'');
+                const nomesUnicos=[...new Set(nomes.map(normalizarNome))];
+                if(nomesUnicos.length>1){
+                    alert('Os HISCONSIG selecionados apresentam titulares diferentes. Selecione somente extratos da mesma pessoa para evitar misturar contratos.');
+                    status.textContent='Processamento interrompido: titulares diferentes nos HISCONSIG selecionados.';
+                    return;
+                }
+                // Combina os contratos dos HISCONSIG selecionados após conferir o titular.
+                // O HISCRE permanece individual: benefícios diferentes nunca são mesclados.
+                atribuirArquivoInput('hiscnsInput',hiscns[0].file);
+                atribuirArquivoInput('hiscreConsigInput',hiscre.file);
+                const paginasHiscre=await obterPaginasPDF(hiscre.file);
+                contratosHiscns=dados.flatMap(x=>extrairContratosHiscns(x.paginas));
+                const vistos=new Set();
+                contratosHiscns=contratosHiscns.filter(x=>{const k=x.numero;if(vistos.has(k))return false;vistos.add(k);return true;});
+                rubricasHiscreConsig=extrairRubricas216(paginasHiscre);
+                nomesDocumentosConsig.hiscns=nomes[0]||'';
+                nomesDocumentosConsig.hiscre=extrairNomeDocumento(paginasHiscre,'HISCRE');
+                sincronizarNomeParteComHiscre(nomesDocumentosConsig.hiscre);
+                renderizarConferenciaIdentidade();
+                document.getElementById('listaContratosSelecao').innerHTML=contratosHiscns.map(contrato=>`<label style="display:flex;align-items:flex-start;gap:9px;padding:10px;border:1px solid #dbe3ec;border-radius:6px;background:#fff;font-weight:400;cursor:pointer"><input type="checkbox" class="contrato-selecao" value="${contrato.numero}" style="width:auto;margin-top:3px"><span><strong>${contrato.numero}</strong><br><small>Parcela: ${formatarMoedaBR(contrato.parcela)} | ${contrato.inicio} a ${contrato.fim}</small></span></label>`).join('');
+                document.getElementById('contratosPainel').style.display='block';
+                status.textContent=`Leitura concluída: ${hiscns.length} HISCONSIG(s), ${contratosHiscns.length} contratos e ${rubricasHiscreConsig.length} lançamentos da rubrica 216 no HISCRE selecionado.`;
+                if(!contratosHiscns.length)status.textContent+=' Não foi possível reconhecer os contratos automaticamente neste leiaute.';
+            }catch(e){console.error(e);status.textContent='Falha ao processar os documentos selecionados. Verifique se os PDFs estão íntegros.';}
         }
         function analisarArquivoJudicial(indice){
             const d=documentosUnificadosInfo.find(x=>x.indice===indice&&['SENTENCA','DECISAO','ACORDAO','DESPACHO'].includes(x.tipo));

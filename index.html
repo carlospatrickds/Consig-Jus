@@ -1384,7 +1384,7 @@ Registre aqui observações que deverão constar no relatório PDF."></textarea>
                 out.innerHTML='<div class="warning-box">Não foi possível classificar todos os PDFs. Confira se os arquivos não estão protegidos ou digitalizados sem camada de texto.</div>';
             }
         }
-        async function processarDocumentosSelecionados(){
+        async async function processarDocumentosSelecionados(){
             const seletorH=document.getElementById('seletorHiscns');
             const selecionados=[...seletorH.selectedOptions].map(o=>Number(o.value));
             const ci=Number(document.getElementById('seletorHiscre').value);
@@ -1590,7 +1590,7 @@ Registre aqui observações que deverão constar no relatório PDF."></textarea>
             const nomePareceValido = valor => {
                 const n=limparNome(valor);
                 if(n.length<6 || n.split(' ').length<2) return false;
-                if(/HIST[ÓO]RICO|EMPR[ÉE]STIMO|CONSIGNADO|INSTITUTO NACIONAL|BENEF[ÍI]CIO|SITUA[ÇC][ÃA]O|QUANTITATIVO|APOSENTADORIA|PENS[ÃA]O POR|N[º°]\s*BENEF/i.test(n)) return false;
+                if(/HIST[ÓO]RICO|EMPR[ÉE]STIMO|CONSIGNADO|INSTITUTO NACIONAL|BENEF[ÍI]CIO|SITUA[ÇC][ÃA]O|QUANTITATIVO|APOSENTADORIA|PENS[ÃA]O POR|N[º°]\s*BENEF|CONTA\s+CORRENTE|DADOS\s+DO\s+CONTRATO|DADOS\s+CADASTRAIS|EXTRATO\s+DE/i.test(n)) return false;
                 return /^[A-ZÀ-Ü][A-ZÀ-Ü '\-]+$/i.test(n);
             };
             for(const items of paginas.slice(0,2)){

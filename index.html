@@ -1384,7 +1384,7 @@ Registre aqui observações que deverão constar no relatório PDF."></textarea>
                 out.innerHTML='<div class="warning-box">Não foi possível classificar todos os PDFs. Confira se os arquivos não estão protegidos ou digitalizados sem camada de texto.</div>';
             }
         }
-        async async function processarDocumentosSelecionados(){
+        async function processarDocumentosSelecionados(){
             const seletorH=document.getElementById('seletorHiscns');
             const selecionados=[...seletorH.selectedOptions].map(o=>Number(o.value));
             const ci=Number(document.getElementById('seletorHiscre').value);

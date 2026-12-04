@@ -330,6 +330,7 @@
         .compact-filter-title { margin: 14px 0 10px !important; }
         .value-filter-box { margin-top: 10px; padding: 12px 14px; }
         .value-filter-box .form-row { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+        .process-identification-row { display:grid !important; grid-template-columns:minmax(0, 1.4fr) minmax(0, 1fr) !important; gap:12px; }
         .value-filter-box .form-group label { margin-bottom: 4px; }
         .value-filter-box .form-group input { padding: 8px 10px; }
         .value-filter-box small { display: block; margin-top: 8px; }
@@ -346,7 +347,7 @@
         @media (max-width: 760px) {
             .content-wrapper { flex-direction: column; }
             .sidebar { width: 100%; }
-            .compact-row, .value-filter-box .form-row, .document-info-grid { grid-template-columns: 1fr; }
+            .compact-row, .value-filter-box .form-row, .document-info-grid, .process-identification-row { grid-template-columns: 1fr !important; }
         }
         .modal-overlay {
             position: fixed; inset: 0; background: rgba(15, 39, 68, 0.58);
@@ -540,21 +541,54 @@
 
                 <div class="tab-content" id="tab-consignado">
                     <h2 style="color:#1e3a5f;margin-bottom:16px">🏦 Cruzamento HISCONSIG × HISCRE</h2>
-                    <div class="info-box">Carregue os PDFs do HISCONSIG e HISCRE para cruzar os contratos. Opcionalmente, inclua a decisão judicial: o leitor localizará números de contratos, apresentará trechos e páginas, classificará o contexto como favorável, desfavorável ou inconclusivo e sugerirá quais contratos selecionar. A classificação é auxiliar e exige conferência humana.</div>
-                    <div class="form-row">
-                        <div class="form-group"><label>1. Extrato de Empréstimo Consignado (HISCONSIG)</label><input id="hiscnsInput" type="file" accept="application/pdf,.pdf"></div>
-                        <div class="form-group"><label>2. Histórico de Créditos (HISCRE)</label><input id="hiscreConsigInput" type="file" accept="application/pdf,.pdf"></div>
-                    </div>
-                    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:12px 0"><button class="btn btn-primary" onclick="lerDocumentosConsignado()" style="width:auto">Ler os dois documentos</button><span id="consigStatus" style="color:#4a5568">Aguardando os documentos.</span></div>
-                    <div class="value-filter-box" style="margin-top:16px">
-                        <div class="value-filter-title">3. Decisão judicial (opcional)</div>
-                        <div class="form-row" style="align-items:end">
-                            <div class="form-group"><label>Arraste ou selecione a decisão em PDF</label><input id="decisaoInput" type="file" accept="application/pdf,.pdf"></div>
-                            <div class="form-group" style="display:flex;align-items:end"><button class="btn btn-primary" onclick="analisarDecisaoContratos()" style="width:auto">Analisar decisão</button></div>
+                    <div class="info-box">Importe os documentos juntos. O Consig-Jus examinará o conteúdo de cada PDF para identificar HISCRE, HISCONSIG e decisão judicial, sem depender do nome do arquivo. A classificação será apresentada para conferência antes do processamento.</div>
+                    <div class="value-filter-box" style="margin:14px 0 18px;padding:18px;border:1px solid #cbd5e1;border-radius:12px;background:#f8fafc">
+                        <div class="value-filter-title" style="font-size:17px;margin-bottom:12px">Identificação do processo</div>
+                        <div class="form-row process-identification-row" style="align-items:end">
+                            <div class="form-group" style="min-width:0">
+                                <label for="consigNomeParte">Nome da parte autora</label>
+                                <input type="text" id="consigNomeParte" autocomplete="off" placeholder="Será preenchido pelo nome extraído do HISCRE; você pode editar">
+                            </div>
+                            <div class="form-group" style="min-width:0">
+                                <label for="consigNumeroProcesso">Número do processo</label>
+                                <input type="text" id="consigNumeroProcesso" autocomplete="off" placeholder="Ex.: 0001234-56.2024.4.05.8300">
+                            </div>
                         </div>
-                        <div id="decisaoStatus" style="font-size:13px;color:#4a5568">A análise da decisão é opcional. PDFs digitalizados como imagem podem exigir OCR.</div>
-                        <div id="decisaoResultados" style="margin-top:12px"></div>
+                        <small>O nome da parte autora é preenchido automaticamente com o nome extraído do HISCRE e permanece editável. O número do processo é informado manualmente. Ambos serão incluídos no relatório PDF.</small>
                     </div>
+                    <div class="value-filter-box" style="margin:14px 0 18px;padding:18px;border:1px solid #cbd5e1;border-radius:12px;background:#f8fafc">
+                        <div class="value-filter-title" style="font-size:17px">Central única de documentos</div>
+                        <div class="info-box" style="margin:8px 0 12px">
+                            Adicione quantos PDFs forem necessários: HISCREs de benefícios diferentes, HISCONSIGs e documentos judiciais (sentenças, decisões, acórdãos e despachos). Cada arquivo será identificado e ficará separado para conferência.
+                        </div>
+                        <label for="documentosUnificadosInput" id="documentosUnificadosDrop" style="display:block;border:2px dashed #94a3b8;border-radius:10px;padding:24px;text-align:center;background:#fff;cursor:pointer;margin:10px 0">
+                            <div style="font-size:30px;margin-bottom:7px">📂</div><strong>Arraste vários PDFs para cá ou clique para selecionar</strong>
+                            <div style="font-size:12px;color:#64748b;margin-top:6px">É possível adicionar novos arquivos em etapas. Os arquivos anteriores permanecem na lista.</div>
+                            <input id="documentosUnificadosInput" type="file" accept="application/pdf,.pdf" multiple style="display:none">
+                        </label>
+                        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+                            <span id="documentosUnificadosStatus" style="font-size:13px;color:#475569">Nenhum documento carregado.</span>
+                            <button class="btn btn-secondary" type="button" onclick="classificarDocumentosUnificados()" style="width:auto">Reidentificar documentos</button>
+                        </div>
+                        <div id="documentosUnificadosResultado" style="margin-top:12px"></div>
+                        <div id="documentosSelecaoProcessamento" style="display:none;margin-top:16px;padding:14px;background:#fff;border:1px solid #dbe4ee;border-radius:9px">
+                            <strong style="display:block;color:#1e3a5f;margin-bottom:10px">Escolha os documentos que deseja cruzar</strong>
+                            <div class="form-row" style="align-items:end">
+                                <div class="form-group"><label for="seletorHiscns">HISCONSIG a utilizar</label><select id="seletorHiscns" style="width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:6px"></select></div>
+                                <div class="form-group"><label for="seletorHiscre">HISCRE / benefício a utilizar</label><select id="seletorHiscre" style="width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:6px"></select></div>
+                            </div>
+                            <button class="btn btn-success" type="button" onclick="processarDocumentosSelecionados()" style="width:auto">Processar HISCONSIG + HISCRE selecionados</button>
+                            <small style="display:block;margin-top:8px;color:#64748b">Os HISCREs não são somados nem mesclados. Se houver aposentadoria e pensão, escolha o histórico correspondente ao benefício que será analisado.</small>
+                        </div>
+                        <div id="documentosJudiciaisLista" style="margin-top:14px"></div>
+                    </div>
+                    <!-- Entradas legadas mantidas para compatibilidade com os leitores já existentes. -->
+                    <div style="display:none" aria-hidden="true">
+                        <input id="hiscnsInput" type="file" accept="application/pdf,.pdf">
+                        <input id="hiscreConsigInput" type="file" accept="application/pdf,.pdf">
+                        <input id="decisaoInput" type="file" accept="application/pdf,.pdf">
+                    </div>
+                    <div id="consigStatus" style="font-size:13px;color:#4a5568;margin:8px 0">Aguardando seleção dos documentos.</div>
                     <div id="identidadeDocumentos" style="display:none"></div>
                     <div id="contratosPainel" style="display:none;margin:18px 0">
                         <div class="value-filter-box">
@@ -569,11 +603,13 @@
                     </div>
                     <div id="contratoResumo" style="margin-top:18px"></div>
                     <div id="contratoResultados" style="margin-top:14px;overflow-x:auto"></div>
-                    <div id="relatorioContratoAcoes" class="value-filter-box" style="display:none;margin-top:18px">
-                        <div class="value-filter-title">📄 Relatório do cruzamento</div>
+                    <div id="relatorioContratoAcoes" class="value-filter-box" style="display:none;margin-top:18px;padding:22px 24px;border-radius:12px">
+                        <div class="value-filter-title" style="font-size:17px;margin-bottom:16px">📄 Relatório do cruzamento</div>
                         <div class="form-group" style="margin-bottom:12px">
                             <label for="observacoesRelatorioContratos">Observações / identificação do documento</label>
-                            <textarea id="observacoesRelatorioContratos" rows="3" placeholder="Ex.: OD nº ______; documento analisado; ressalvas ou informações relevantes para o cálculo."></textarea>
+                            <textarea id="observacoesRelatorioContratos" rows="7" style="display:block;width:100%;min-height:170px;padding:14px 16px;font:14px/1.55 'Segoe UI',Tahoma,sans-serif;border:1px solid #cbd5e1;border-radius:9px;background:#fff;resize:vertical;box-sizing:border-box" placeholder="Ex.: OD nº ______; documento analisado; ressalvas ou informações relevantes para o cálculo.
+
+Registre aqui observações que deverão constar no relatório PDF."></textarea>
                             <small>Este campo será incluído no PDF. Você pode informar o OD do documento analisado ou outras observações.</small>
                         </div>
                         <button type="button" class="btn btn-success" style="width:auto" onclick="gerarPDFRelatorioContratos()">▤ Gerar PDF do relatório</button>
@@ -722,6 +758,18 @@
                     </div>
                 </div>
             </div>
+        </div>
+    </div>
+
+    <!-- Modal informativo da identificação da parte na decisão -->
+    <div class="modal-overlay" id="modalNomeDecisao" aria-hidden="true">
+        <div class="beneficiario-modal" role="dialog" aria-modal="true" aria-labelledby="tituloModalNomeDecisao">
+            <div class="modal-header">
+                <div><span class="modal-kicker">CONFERÊNCIA DA DECISÃO</span><h3 id="tituloModalNomeDecisao">Identificação da parte autora</h3></div>
+                <button class="modal-close" type="button" onclick="fecharModalNomeDecisao()" aria-label="Fechar">×</button>
+            </div>
+            <div class="modal-body" id="corpoModalNomeDecisao"></div>
+            <div class="modal-footer"><button class="btn btn-primary modal-action" type="button" onclick="fecharModalNomeDecisao()">Continuar análise</button></div>
         </div>
     </div>
 
@@ -1119,6 +1167,239 @@
         }
 
         // ============================================================
+        // CENTRAL ÚNICA DE DOCUMENTOS — múltiplos PDFs por categoria
+        // ============================================================
+        let arquivosUnificadosSelecionados = [];
+        let documentosUnificadosInfo = [];
+        const inputUnificado = document.getElementById('documentosUnificadosInput');
+
+        function chaveArquivoConsig(file) {
+            return `${file.name}::${file.size}::${file.lastModified}`;
+        }
+        function escaparAtributoConsig(v) {
+            return escaparHTMLDecisao(v).replace(/`/g,'&#96;');
+        }
+        function sincronizarInputUnificado() {
+            const input = document.getElementById('documentosUnificadosInput');
+            if (!input) return;
+            const dt = new DataTransfer();
+            arquivosUnificadosSelecionados.forEach(f => dt.items.add(f));
+            input.files = dt.files;
+        }
+        function atribuirArquivoInput(id, file) {
+            if (!file) return;
+            const dt = new DataTransfer(); dt.items.add(file);
+            const el=document.getElementById(id);
+            if(el) el.files = dt.files;
+        }
+        function rotuloTipoDocumento(tipo) {
+            return ({
+                HISCRE:'HISCRE — Histórico de Créditos',
+                HISCONSIG:'HISCONSIG — Histórico de Empréstimo Consignado',
+                SENTENCA:'Sentença judicial',
+                DECISAO:'Decisão judicial / interlocutória',
+                ACORDAO:'Acórdão',
+                DESPACHO:'Despacho',
+                OUTRO:'Outro documento',
+                NAO_IDENTIFICADO:'Tipo não identificado'
+            })[tipo] || 'Tipo não identificado';
+        }
+        function extrairTipoBeneficioDocumento(texto) {
+            const t=String(texto||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase();
+            if(/\bPENSAO(?: POR MORTE| ALIMENTICIA)?\b/.test(t)) return 'Pensão';
+            if(/\bAPOSENTADORIA\b/.test(t)) return 'Aposentadoria';
+            if(/\bAUXILIO(?:-|\s)/.test(t)) return 'Auxílio';
+            if(/\bBENEFICIO ASSISTENCIAL|LOAS|BPC\b/.test(t)) return 'Benefício assistencial';
+            return 'Não identificado';
+        }
+        function extrairNBDocumento(texto) {
+            const t=String(texto||'');
+            const m=t.match(/(?:N[º°]\s*)?(?:NB|BENEF[IÍ]CIO)\s*[:\-]?\s*([\d.\-]{8,})/i);
+            return m ? m[1].trim() : '';
+        }
+        function extrairDataDocumentoJudicial(texto) {
+            const t=String(texto||'');
+            const datas=[...t.matchAll(/\b(\d{2}\/\d{2}\/\d{4})\b/g)].map(m=>m[1]);
+            const meses='janeiro fevereiro março abril maio junho julho agosto setembro outubro novembro dezembro'.split(' ');
+            const porExtenso=[...t.matchAll(/\b(\d{1,2})\s+de\s+(janeiro|fevereiro|mar[cç]o|abril|maio|junho|julho|agosto|setembro|outubro|novembro|dezembro)\s+de\s+(\d{4})/gi)];
+            porExtenso.forEach(m=>{
+                const mes=meses.findIndex(x=>x.normalize('NFD').replace(/[\u0300-\u036f]/g,'')===m[2].toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''));
+                if(mes>=0)datas.push(`${String(m[1]).padStart(2,'0')}/${String(mes+1).padStart(2,'0')}/${m[3]}`);
+            });
+            if(!datas.length)return '';
+            // Em peças judiciais, a data mais próxima do final costuma ser a assinatura/fecho.
+            return datas[datas.length-1];
+        }
+        function classificarTipoPDF(texto) {
+            const t=String(texto||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase();
+            const pontos = {
+                HISCRE: [/HISTORICO DE CREDITOS/g, /IDENTIFICACAO DO FILIADO/g, /EXTRATO DE PAGAMENTO DE BENEFICIO/g, /VALOR LIQUIDO/g],
+                HISCONSIG: [/HISTORICO DE\s+EMPRESTIMO CONSIGNADO/g, /EXTRATO DE\s+EMPRESTIMOS CONSIGNADOS/g, /EMPRESTIMOS BANCARIOS/g, /VALOR EMPRESTADO/g, /QUANTITATIVO DE EMPRESTIMOS POR SITUACAO/g],
+                ACORDAO: [/\bACORDAO\b/g, /\bEMENTA\b/g, /TURMA RECURSAL/g],
+                SENTENCA: [/\bSENTENCA\b/g, /JULGO PROCEDENTE/g, /JULGO IMPROCEDENTE/g, /RESOLVO O MERITO/g],
+                DESPACHO: [/\bDESPACHO\b/g, /INTIME-SE PARA/g, /CUMPRA-SE/g],
+                DECISAO: [/\bDECISAO\b/g, /DECISAO INTERLOCUTORIA/g, /DEFIRO A TUTELA/g, /INDEFIRO A TUTELA/g, /ANTE O EXPOSTO/g, /DISPOSITIVO/g]
+            };
+            const score={}; Object.keys(pontos).forEach(tipo=>score[tipo]=pontos[tipo].reduce((n,re)=>n+(t.match(re)||[]).length,0));
+            const ordenados=Object.entries(score).sort((a,b)=>b[1]-a[1]);
+            if(!ordenados[0]||ordenados[0][1]===0)return {tipo:'NAO_IDENTIFICADO',score};
+            // HISCRE/HISCONSIG têm cabeçalhos institucionais específicos e prevalecem sobre menções incidentais.
+            if(score.HISCRE>=2 && score.HISCRE>=score.HISCONSIG)return {tipo:'HISCRE',score};
+            if(score.HISCONSIG>=2 && score.HISCONSIG>=score.HISCRE)return {tipo:'HISCONSIG',score};
+            const judiciais=ordenados.filter(([k,v])=>['ACORDAO','SENTENCA','DESPACHO','DECISAO'].includes(k));
+            if(judiciais.length && judiciais[0][1]>0) {
+                const maior=judiciais[0][1], empatados=judiciais.filter(x=>x[1]===maior);
+                if(empatados.length===1)return {tipo:empatados[0][0],score};
+                if(empatados.includes(judiciais.find(x=>x[0]==='ACORDAO')))return {tipo:'ACORDAO',score};
+            }
+            return {tipo:'OUTRO',score};
+        }
+        function adicionarArquivosUnificados(files) {
+            const existentes=new Set(arquivosUnificadosSelecionados.map(chaveArquivoConsig));
+            const novos=[...files].filter(f=>(f.type==='application/pdf'||/\.pdf$/i.test(f.name))&&!existentes.has(chaveArquivoConsig(f)));
+            const qtdDuplicados=[...files].filter(f=>existentes.has(chaveArquivoConsig(f))).length;
+            arquivosUnificadosSelecionados=[...arquivosUnificadosSelecionados,...novos];
+            sincronizarInputUnificado();
+            classificarDocumentosUnificados(qtdDuplicados);
+        }
+        if (inputUnificado) {
+            inputUnificado.addEventListener('change',e=>{
+                adicionarArquivosUnificados(e.target.files||[]);
+                // Permite selecionar novamente o mesmo arquivo caso ele tenha sido removido.
+                inputUnificado.value='';
+                sincronizarInputUnificado();
+            });
+            const drop=document.getElementById('documentosUnificadosDrop');
+            ['dragenter','dragover'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.style.borderColor='#2563eb';drop.style.background='#eff6ff';}));
+            ['dragleave','drop'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.style.borderColor='#94a3b8';drop.style.background='#fff';}));
+            drop.addEventListener('drop',e=>adicionarArquivosUnificados(e.dataTransfer.files||[]));
+        }
+        function removerArquivoUnificado(indice) {
+            arquivosUnificadosSelecionados.splice(indice,1);
+            sincronizarInputUnificado();
+            ['hiscnsInput','hiscreConsigInput','decisaoInput'].forEach(id=>{
+                const el=document.getElementById(id); if(el)el.value='';
+            });
+            classificarDocumentosUnificados();
+        }
+        async function atualizarTipoDocumento(indice,tipo) {
+            const item=documentosUnificadosInfo.find(x=>x.indice===indice);
+            if(!item)return;
+            item.tipo=tipo; item.manual=true;
+            // Ao corrigir manualmente a categoria, recalcula os metadados próprios
+            // do tipo escolhido, sem reaproveitar nome/NB de outra categoria.
+            if(tipo==='HISCRE'||tipo==='HISCONSIG'){
+                try{
+                    const paginas=await obterPaginasPDF(item.file);
+                    item.nome=extrairNomeDocumento(paginas,tipo);
+                    item.beneficio=tipo==='HISCRE'?extrairTipoBeneficioDocumento(item.texto):'';
+                    item.nb=tipo==='HISCRE'?extrairNBDocumento(item.texto):'';
+                }catch(e){console.warn('Não foi possível recalcular os metadados do documento.',e);}
+            }else{
+                item.nome=''; item.beneficio=''; item.nb='';
+                item.dataDocumento=['SENTENCA','DECISAO','ACORDAO','DESPACHO'].includes(tipo)?extrairDataDocumentoJudicial(item.texto):'';
+            }
+            renderizarDocumentosUnificados();
+        }
+        function renderizarDocumentosUnificados(avisoExtra='') {
+            const out=document.getElementById('documentosUnificadosResultado');
+            const status=document.getElementById('documentosUnificadosStatus');
+            const selecao=document.getElementById('documentosSelecaoProcessamento');
+            const judicial=document.getElementById('documentosJudiciaisLista');
+            if(!arquivosUnificadosSelecionados.length){
+                out.innerHTML=''; judicial.innerHTML=''; selecao.style.display='none';
+                status.textContent='Nenhum documento carregado.'; return;
+            }
+            const tipos=['HISCRE','HISCONSIG','SENTENCA','DECISAO','ACORDAO','DESPACHO','OUTRO','NAO_IDENTIFICADO'];
+            const docs=documentosUnificadosInfo;
+            const duplicados=new Set();
+            docs.forEach(a=>{if(docs.some(b=>b!==a&&b.file.name===a.file.name&&b.file.size===a.file.size))duplicados.add(a.indice);});
+            const rows=docs.map(d=>{
+                const dup=duplicados.has(d.indice);
+                const nome=d.nome||'Nome não localizado';
+                const detalhe=d.tipo==='HISCRE'?`Titular: ${nome} · Benefício: ${d.beneficio} · NB: ${d.nb||'não localizado'}`:d.tipo==='HISCONSIG'?`Titular: ${nome}`:(['SENTENCA','DECISAO','ACORDAO','DESPACHO'].includes(d.tipo)?`Data localizada: ${d.dataDocumento||'não identificada'}`:'Conteúdo disponível para conferência');
+                return `<div style="display:grid;grid-template-columns:minmax(180px,1.5fr) minmax(190px,1fr) auto auto;gap:10px;align-items:center;padding:12px;margin:7px 0;border:1px solid ${dup?'#f2c879':'#b7d9c6'};border-radius:9px;background:${dup?'#fffaf0':'#f2fbf5'}">
+                    <div style="min-width:0"><strong style="overflow-wrap:anywhere">${escaparHTMLDecisao(d.file.name)}</strong><div style="font-size:12px;color:#64748b">${d.paginas} página(s) · ${escaparHTMLDecisao(detalhe)}</div>${dup?'<div style="font-size:11px;color:#9a6700;font-weight:700">Possível duplicidade: mesmo nome e tamanho</div>':''}</div>
+                    <select aria-label="Tipo do documento" onchange="atualizarTipoDocumento(${d.indice},this.value)" style="width:100%;padding:8px;border:1px solid #cbd5e1;border-radius:6px;background:white">${tipos.map(t=>`<option value="${t}" ${d.tipo===t?'selected':''}>${rotuloTipoDocumento(t)}</option>`).join('')}</select>
+                    <span style="font-size:11px;font-weight:700;color:${d.tipo==='NAO_IDENTIFICADO'?'#b45309':'#047857'}">${d.manual?'CLASSIFICAÇÃO MANUAL':'✓ LIDO'}</span>
+                    <button type="button" class="btn btn-secondary" style="width:auto;padding:7px 10px;font-size:12px;margin:0" onclick="removerArquivoUnificado(${d.indice})">✕ Remover</button>
+                </div>`;
+            }).join('');
+            const hiscns=docs.filter(d=>d.tipo==='HISCONSIG');
+            const hiscres=docs.filter(d=>d.tipo==='HISCRE');
+            const judiciais=docs.filter(d=>['SENTENCA','DECISAO','ACORDAO','DESPACHO'].includes(d.tipo)).sort((a,b)=>compararDatasBR(a.dataDocumento,b.dataDocumento));
+            const preH= document.getElementById('seletorHiscns');
+            const preC= document.getElementById('seletorHiscre');
+            const oldH=preH.value, oldC=preC.value;
+            preH.innerHTML=hiscns.map(d=>`<option value="${d.indice}">${escaparHTMLDecisao(d.file.name)} — ${d.nome||'titular não localizado'} · ${d.paginas} pág.</option>`).join('');
+            preC.innerHTML=hiscres.map(d=>`<option value="${d.indice}">${escaparHTMLDecisao(d.file.name)} — ${d.beneficio} · ${d.nome||'titular não localizado'} · ${d.nb||'NB não localizado'}</option>`).join('');
+            if(hiscns.some(d=>String(d.indice)===oldH))preH.value=oldH;
+            if(hiscres.some(d=>String(d.indice)===oldC))preC.value=oldC;
+            selecao.style.display=(hiscns.length&&hiscres.length)?'block':'none';
+            judicial.innerHTML=judiciais.length?`<div style="padding:12px;border:1px solid #dbe4ee;border-radius:9px;background:#fff"><strong style="color:#1e3a5f">Documentos judiciais — ordem cronológica</strong><div style="font-size:12px;color:#64748b;margin:4px 0 8px">Cada peça é analisada individualmente. A sentença, decisões e acórdãos permanecem separados.</div>${judiciais.map(d=>`<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:9px 0;border-top:1px solid #edf1f5"><div style="flex:1;min-width:180px"><strong>${escaparHTMLDecisao(rotuloTipoDocumento(d.tipo))}</strong><div style="font-size:12px;color:#64748b">${escaparHTMLDecisao(d.file.name)} · ${d.dataDocumento||'data não localizada'} · ${d.paginas} pág.</div></div><button class="btn btn-primary" style="width:auto;margin:0;padding:7px 11px" onclick="analisarArquivoJudicial(${d.indice})">Analisar esta peça</button></div>`).join('')}</div>`:'';
+            out.innerHTML=`<div style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;margin:10px 0"><strong>${docs.length} documento(s) recebido(s) e lido(s)</strong><span style="font-size:12px;color:#64748b">Ajuste a classificação quando necessário e remova arquivos incorretos.</span></div>${rows}`;
+            const tiposContados=docs.reduce((acc,d)=>(acc[d.tipo]=(acc[d.tipo]||0)+1,acc),{});
+            status.textContent=`✓ ${docs.length} PDF(s) carregado(s): ${hiscres.length} HISCRE, ${hiscns.length} HISCONSIG e ${judiciais.length} peça(s) judicial(is).${avisoExtra?' '+avisoExtra:''}`;
+            // Se a lista de HISCRE/HISCONSIG mudou, as seleções sempre apontam para um documento individual.
+        }
+        function compararDatasBR(a,b) {
+            const parse=v=>{const m=String(v||'').match(/^(\d{2})\/(\d{2})\/(\d{4})$/);return m?new Date(+m[3],+m[2]-1,+m[1]).getTime():Number.MAX_SAFE_INTEGER;};
+            return parse(a)-parse(b);
+        }
+        async function classificarDocumentosUnificados(qtdDuplicados=0) {
+            const status=document.getElementById('documentosUnificadosStatus');
+            const out=document.getElementById('documentosUnificadosResultado');
+            if(!arquivosUnificadosSelecionados.length){documentosUnificadosInfo=[];renderizarDocumentosUnificados();return;}
+            status.textContent='Lendo os PDFs e identificando cada documento...'; out.innerHTML='';
+            const resultados=[];
+            try{
+                for(let indice=0;indice<arquivosUnificadosSelecionados.length;indice++){
+                    const file=arquivosUnificadosSelecionados[indice];
+                    if(!(file.type==='application/pdf'||/\.pdf$/i.test(file.name)))continue;
+                    const paginas=await obterPaginasPDF(file);
+                    const texto=paginas.map(pg=>pg.slice().sort((a,b)=>b.y-a.y||a.x-b.x).map(i=>i.t).join(' ')).join('\n');
+                    const classificacao=classificarTipoPDF(texto);
+                    const tipoAnterior=documentosUnificadosInfo.find(x=>chaveArquivoConsig(x.file)===chaveArquivoConsig(file));
+                    const tipo=tipoAnterior?.manual?tipoAnterior.tipo:classificacao.tipo;
+                    const origem=tipo==='HISCRE'?'HISCRE':tipo==='HISCONSIG'?'HISCONSIG':'OUTRO';
+                    const nome=['HISCRE','HISCONSIG'].includes(tipo)?extrairNomeDocumento(paginas,origem):'';
+                    resultados.push({
+                        indice,file,paginas:paginas.length,texto,tipo,score:classificacao.score,
+                        manual:!!tipoAnterior?.manual,nome,
+                        beneficio:tipo==='HISCRE'?extrairTipoBeneficioDocumento(texto):'',
+                        nb:tipo==='HISCRE'?extrairNBDocumento(texto):'',
+                        dataDocumento:['SENTENCA','DECISAO','ACORDAO','DESPACHO'].includes(tipo)?extrairDataDocumentoJudicial(texto):''
+                    });
+                }
+                documentosUnificadosInfo=resultados;
+                // Primeiro HISCONSIG e HISCRE são vinculados aos leitores legados, mas todos permanecem na central.
+                const primeiroHiscns=resultados.find(d=>d.tipo==='HISCONSIG');
+                const primeiroHiscre=resultados.find(d=>d.tipo==='HISCRE');
+                if(primeiroHiscns)atribuirArquivoInput('hiscnsInput',primeiroHiscns.file);
+                if(primeiroHiscre)atribuirArquivoInput('hiscreConsigInput',primeiroHiscre.file);
+                renderizarDocumentosUnificados(qtdDuplicados?`${qtdDuplicados} arquivo(s) repetido(s) na seleção foram ignorados.`:'');
+            }catch(e){
+                console.error(e);status.textContent='Falha ao ler um ou mais PDFs. Verifique se estão íntegros, sem senha e com texto selecionável.';
+                out.innerHTML='<div class="warning-box">Não foi possível classificar todos os PDFs. Confira se os arquivos não estão protegidos ou digitalizados sem camada de texto.</div>';
+            }
+        }
+        function processarDocumentosSelecionados(){
+            const hi=Number(document.getElementById('seletorHiscns').value);
+            const ci=Number(document.getElementById('seletorHiscre').value);
+            const h=documentosUnificadosInfo.find(d=>d.indice===hi&&d.tipo==='HISCONSIG');
+            const c=documentosUnificadosInfo.find(d=>d.indice===ci&&d.tipo==='HISCRE');
+            if(!h||!c){alert('Selecione um HISCONSIG e um HISCRE identificados.');return;}
+            atribuirArquivoInput('hiscnsInput',h.file);
+            atribuirArquivoInput('hiscreConsigInput',c.file);
+            lerDocumentosConsignado();
+        }
+        function analisarArquivoJudicial(indice){
+            const d=documentosUnificadosInfo.find(x=>x.indice===indice&&['SENTENCA','DECISAO','ACORDAO','DESPACHO'].includes(x.tipo));
+            if(!d){alert('Documento judicial não encontrado na lista.');return;}
+            atribuirArquivoInput('decisaoInput',d.file);
+            analisarDecisaoContratos();
+        }
+        // ============================================================
         // CRUZAMENTO HISCONSIG x HISCRE POR CONTRATO E VALOR
         // ============================================================
         let contratosHiscns = [];
@@ -1126,7 +1407,22 @@
         let pdfHiscreConsigCarregado = null;
         let rubricasHiscreConsig = [];
         let nomesDocumentosConsig = { hiscns: '', hiscre: '' };
+        let nomePartePreenchidoAutomaticamente = '';
         let identidadeConfirmadaManualmente = false;
+
+        // Preenche a parte autora com o nome extraído do HISCRE, sem sobrescrever
+        // uma edição manual feita pelo usuário. Se o campo ainda estiver vazio ou
+        // contiver o último valor automático, acompanha a nova leitura do HISCRE.
+        function sincronizarNomeParteComHiscre(nomeExtraido){
+            const campo=document.getElementById('consigNomeParte');
+            if(!campo) return;
+            const atual=campo.value.trim();
+            const podeAtualizar=!atual || atual===nomePartePreenchidoAutomaticamente;
+            if(nomeExtraido && podeAtualizar){
+                campo.value=nomeExtraido;
+                nomePartePreenchidoAutomaticamente=nomeExtraido;
+            }
+        }
 
         function mesIndice(mmYYYY) {
             const m = String(mmYYYY || '').match(/^(\d{2})\/(\d{4})$/);
@@ -1149,19 +1445,46 @@
         function extrairContratosHiscns(paginas) {
             const encontrados = [];
             for (const items of paginas) {
-                // No HISCONSIG do INSS, cada contrato ocupa uma coluna da tabela.
-                // Os três blocos de seis dígitos ficam na mesma coordenada X aproximada.
-                const tokens = items.filter(it => /^\d{6}$/.test(it.t));
+                // O número do contrato pode aparecer em dois ou três fragmentos
+                // verticais na mesma célula (ex.: 010015 / 740563). Não presumir
+                // quantidade fixa de blocos: concatenar fragmentos numéricos
+                // próximos, preservando zeros à esquerda.
+                const tokens = items.filter(it => /^\d{4,8}$/.test(it.t));
                 for (const token of tokens) {
                     const x0 = token.x;
-                    const coluna = items.filter(it => it.x >= x0 - 1 && it.x <= x0 + 38).sort((a,b)=>b.y-a.y || a.x-b.x);
-                    const seq = coluna.map(it=>it.t);
-                    const pos = seq.indexOf(token.t);
+                    const coluna = items.filter(it => it.x >= x0 - 1 && it.x <= x0 + 38)
+                        .sort((a,b)=>b.y-a.y || a.x-b.x);
+                    const pos = coluna.findIndex(it => it === token);
                     if (pos < 0) continue;
-                    const partes = seq.slice(pos, pos+3).filter(t=>/^\d{6}$/.test(t));
-                    if (partes.length !== 3) continue;
-                    const numero = partes.join('');
-                    if (encontrados.some(c=>c.numero===numero)) continue;
+                    const partes = [];
+                    let yAnterior = token.y;
+                    for (let j=pos; j<coluna.length; j++) {
+                        const it = coluna[j];
+                        if (!/^\d{4,8}$/.test(it.t)) break;
+                        if (partes.length && Math.abs(yAnterior-it.y) > 22) break;
+                        partes.push(it.t);
+                        yAnterior = it.y;
+                        const numeroTeste = partes.join('');
+                        if (numeroTeste.length >= 10 && numeroTeste.length <= 25) {
+                            if (!encontrados.some(c=>c.numero===numeroTeste)) {
+                                const colunaTexto = coluna.map(x=>x.t).join(' ');
+                                const datasTeste = colunaTexto.match(/(\d{2}\/\d{4})/g) || [];
+                                const valoresTeste = colunaTexto.match(/R\$\s*[\d.]+,[\d]{2}/g) || [];
+                                const inicioTeste = datasTeste[datasTeste.length - 1] || '';
+                                const fimTeste = datasTeste[0] || '';
+                                const parcelaTeste = valoresTeste.length ? parseValorMonetario(valoresTeste[valoresTeste.length - 1]) : NaN;
+                                if (inicioTeste && fimTeste && Number.isFinite(parcelaTeste)) {
+                                    encontrados.push({numero:numeroTeste, inicio:inicioTeste, fim:fimTeste, parcela:parcelaTeste, parcelas:(colunaTexto.match(/\b\d{1,3}\b/g)||[]).map(Number).find(n=>n>=1&&n<=120)||null});
+                                }
+                            }
+                            break;
+                        }
+                    }
+                }
+                /* Extração anterior baseada em três blocos fixos de seis dígitos
+                   foi substituída porque alguns HISCONSIG quebram o contrato em
+                   apenas duas linhas/partes. */
+                /*
                     const datas = coluna.map(it=>it.t).join(' ').match(/(\d{2}\/\d{4})/g) || [];
                     const valores = coluna.map(it=>it.t).join(' ').match(/R\$\s*[\d.]+,[\d]{2}/g) || [];
                     // Na tabela do extrato, as datas de início/fim e o valor da parcela
@@ -1175,6 +1498,7 @@
                     const parcela = valores.length ? parseValorMonetario(valores[valores.length - 1]) : NaN;
                     if (inicio && fim && Number.isFinite(parcela)) encontrados.push({numero, inicio, fim, parcela, parcelas: (coluna.map(it=>it.t).join(' ').match(/\b\d{1,3}\b/g)||[]).map(Number).find(n=>n>=1&&n<=120)||null});
                 }
+                */
             }
             return encontrados;
         }
@@ -1230,16 +1554,69 @@
             return String(nome||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().replace(/[^A-Z ]/g,' ').replace(/\s+/g,' ').trim();
         }
         function extrairNomeDocumento(paginas, origem){
-            for(const items of paginas.slice(0,3)){
+            const limparNome = valor => String(valor || '')
+                .replace(/^(?:NOME(?:\s+DO\s+TITULAR)?\s*:\s*)/i,'')
+                .replace(/\s+/g,' ').trim()
+                .replace(/[|•]+$/g,'').trim();
+            const nomePareceValido = valor => {
+                const n=limparNome(valor);
+                if(n.length<6 || n.split(' ').length<2) return false;
+                if(/HIST[ÓO]RICO|EMPR[ÉE]STIMO|CONSIGNADO|INSTITUTO NACIONAL|BENEF[ÍI]CIO|SITUA[ÇC][ÃA]O|QUANTITATIVO|APOSENTADORIA|PENS[ÃA]O POR|N[º°]\s*BENEF/i.test(n)) return false;
+                return /^[A-ZÀ-Ü][A-ZÀ-Ü '\-]+$/i.test(n);
+            };
+            for(const items of paginas.slice(0,2)){
+                const ordenados=[...items].sort((a,b)=>b.y-a.y||a.x-b.x);
                 const linhas=[]; let atual=[], y=null;
-                [...items].sort((a,b)=>b.y-a.y||a.x-b.x).forEach(it=>{
-                    if(y!==null&&Math.abs(it.y-y)>3){linhas.push(atual.join(' ').replace(/\s+/g,' ').trim());atual=[];}
-                    atual.push(it.t);y=it.y;
-                });
-                if(atual.length)linhas.push(atual.join(' ').replace(/\s+/g,' ').trim());
+                for(const it of ordenados){
+                    if(y!==null&&Math.abs(it.y-y)>3){
+                        const linha=atual.map(x=>x.t).join(' ').replace(/\s+/g,' ').trim();
+                        if(linha)linhas.push(linha);
+                        atual=[];
+                    }
+                    atual.push(it); y=it.y;
+                }
+                if(atual.length){
+                    const linha=atual.map(x=>x.t).join(' ').replace(/\s+/g,' ').trim();
+                    if(linha)linhas.push(linha);
+                }
                 const texto=linhas.join('\n');
-                const padroes=origem==='HISCRE' ? [/(?:Nome\s*:\s*)([A-ZÀ-Ú][A-ZÀ-Ú '\-]{4,})/i] : [/(?:HISTÓRICO DE\s+EMPRÉSTIMO CONSIGNADO\s*)([A-ZÀ-Ú][A-ZÀ-Ú '\-]{4,})/i,/(?:Nome\s+do\s+titular\s*:?\s*)([A-ZÀ-Ú][A-ZÀ-Ú '\-]{4,})/i];
-                for(const re of padroes){const m=texto.match(re);if(m){const nome=m[1].split(/\n|\s{2,}|Benef[ií]cio|NIT|CPF/i)[0].trim().replace(/\s+/g,' ');if(nome.length>=6)return nome;}}
+                if(origem==='HISCRE'){
+                    const m=texto.match(/Nome\s*:\s*([^\n]+)/i);
+                    if(m){const n=limparNome(m[1]);if(nomePareceValido(n))return n;}
+                }else{
+                    // HISCONSIG: em ambos os leiautes, o titular aparece no cabeçalho,
+                    // depois de "HISTÓRICO DE EMPRÉSTIMO CONSIGNADO" e antes de "Benefício".
+                    // Alguns PDFs dividem o título em linhas/objetos independentes.
+                    const ehTituloHisc = l => /HIST[ÓO]RICO/.test(l) || /EMPR[ÉE]STIMO\s+CONSIGNADO/.test(l);
+                    const ehRotuloBeneficio = l => /^BENEF[ÍI]CIO\b/.test(l);
+                    const candidatoNome = l => {
+                        const n=limparNome(l).replace(/^NOME\s*:\s*/i,'').trim();
+                        if(!nomePareceValido(n)) return '';
+                        if(/\b(?:ATIVOS|SUSPENSOS|RESERVADOS|PORTABILIDADE|REFINANCIAMENTO|MARGEM|EMPRÉSTIMOS|CARTÃO)\b/i.test(n)) return '';
+                        return n;
+                    };
+                    // Prioridade 1: nome localizado entre o título e o rótulo "Benefício".
+                    for(let i=0;i<linhas.length;i++){
+                        if(ehTituloHisc(linhas[i])){
+                            let viuTitulo=false;
+                            for(let j=i;j<Math.min(linhas.length,i+8);j++){
+                                if(ehTituloHisc(linhas[j])) viuTitulo=true;
+                                if(viuTitulo && j>i && ehRotuloBeneficio(linhas[j])) break;
+                                if(viuTitulo && j>i){
+                                    const n=candidatoNome(linhas[j]);
+                                    if(n) return n;
+                                }
+                            }
+                        }
+                    }
+                    // Prioridade 2: campo explícito "Nome:" em modelos com identificação do filiado.
+                    const expressoes=[/(?:Nome\s+do\s+titular|Nome)\s*:\s*([^\n]+)/i];
+                    for(const re of expressoes){
+                        const m=texto.match(re);
+                        if(m){const n=candidatoNome(m[1]);if(n)return n;}
+                    }
+                    // Não usar linhas genéricas do quadro de empréstimos como nome.
+                }
             }
             return '';
         }
@@ -1268,6 +1645,7 @@
                 rubricasHiscreConsig=extrairRubricas216(pb);
                 nomesDocumentosConsig.hiscns=extrairNomeDocumento(pa,'HISCONSIG');
                 nomesDocumentosConsig.hiscre=extrairNomeDocumento(pb,'HISCRE');
+                sincronizarNomeParteComHiscre(nomesDocumentosConsig.hiscre);
                 renderizarConferenciaIdentidade();
                 document.getElementById('listaContratosSelecao').innerHTML=contratosHiscns.map((c,i)=>`<label style="display:flex;align-items:flex-start;gap:9px;padding:10px;border:1px solid #dbe3ec;border-radius:6px;background:#fff;font-weight:400;cursor:pointer"><input type="checkbox" class="contrato-selecao" value="${c.numero}" style="width:auto;margin-top:3px"><span><strong>${c.numero}</strong><br><small>Parcela: ${formatarMoedaBR(c.parcela)} | ${c.inicio} a ${c.fim}</small></span></label>`).join('');
                 document.getElementById('contratosPainel').style.display='block';
@@ -1286,50 +1664,142 @@
             if(d) return 'Desfavorável';
             return 'Inconclusivo';
         }
+        let decisaoContratosIdentificados = [];
+        let nomeParteDecisaoIdentificado = '';
+
+        function extrairNomeParteDecisao(paginas){
+            // A extração é deliberadamente conservadora: só retorna nome quando há rótulo explícito.
+            const linhas=(paginas[0]||[]).slice().sort((a,b)=>b.y-a.y||a.x-b.x).map(i=>i.t).join('\n');
+            const padroes=[
+                /(?:PARTE\s+AUTORA|NOME\s+DA\s+PARTE\s+AUTORA|AUTOR(?:A)?|DEMANDANTE)\s*[:\-]\s*([A-ZÀ-Ú][A-ZÀ-Ú' ]{4,})/i,
+                /(?:PROMOVENTE|REQUERENTE)\s*[:\-]\s*([A-ZÀ-Ú][A-ZÀ-Ú' ]{4,})/i
+            ];
+            for(const re of padroes){const m=linhas.match(re);if(m){const nome=m[1].replace(/\s+/g,' ').trim().replace(/\s+(?:CPF|NIT|RG).*$/i,'');if(nome.split(' ').length>=2)return nome;}}
+            return '';
+        }
+        function abrirModalNomeDecisao(nome,pagina){
+            const corpo=document.getElementById('corpoModalNomeDecisao');
+            if(nome){
+                corpo.innerHTML=`<div class="modal-info-card"><span>Nome identificado na decisão</span><strong>${nome.replace(/</g,'&lt;').replace(/>/g,'&gt;')}</strong><small>Localização provável: página ${pagina||1}. Confira se corresponde ao titular dos extratos.</small></div><p style="margin-top:14px;color:#4a5568">A identificação é apenas informativa. Você decide se os documentos pertencem à mesma pessoa e se deseja prosseguir.</p>`;
+            }else{
+                corpo.innerHTML='<div class="consig-alerta-identidade pending"><strong>Nome da parte autora não identificado</strong><br>Não foi localizado um nome explícito da parte autora no texto extraível da decisão. Isso não impede a análise dos contratos. Você decide se deseja prosseguir e confirmar a correspondência dos documentos.</div>';
+            }
+            const modal=document.getElementById('modalNomeDecisao');modal.classList.add('show');modal.setAttribute('aria-hidden','false');
+        }
+        function fecharModalNomeDecisao(){const modal=document.getElementById('modalNomeDecisao');modal.classList.remove('show');modal.setAttribute('aria-hidden','true');}
+        function escaparHTMLDecisao(v){return String(v??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
+        function formatarTitulosEstruturaisDecisao(texto){
+            // Destaca apenas cabeçalhos em algarismos romanos I, II ou III ligados a FUNDAMENTAÇÃO/DISPOSITIVO.
+            // Aceita ponto, hífen, travessão ou ausência de pontuação, antes ou depois do termo.
+            const seguro=escaparHTMLDecisao(texto);
+            const padrao=/(\b(?:I{1,3})\s*(?:[.\-–—:]\s*)?(?:DISPOSITIVO|FUNDAMENTA(?:ÇÃO|CAO))\b|\b(?:DISPOSITIVO|FUNDAMENTA(?:ÇÃO|CAO))\s*(?:[.\-–—:]\s*)?(?:I{1,3})\b)/g;
+            return seguro.replace(padrao, trecho=>`<span style="display:block;margin:10px 0 7px;padding:7px 10px;border-left:4px solid #2b9f98;border-radius:4px;background:#edf7f7;color:#173b59;font-size:17px;font-weight:800;line-height:1.35;letter-spacing:.02em">${trecho}</span>`);
+        }
+        function extrairNumeroContratosDecisao(texto,pagina){
+            const achados=[];
+            // Captura números contínuos ou separados por pontuação/espaços, preservando zeros à esquerda.
+            const re=/\b\d(?:[\d\s.\/-]{8,}\d)\b/g; let m;
+            while((m=re.exec(texto))!==null){
+                const numero=m[0].replace(/\D/g,'');
+                if(numero.length<10||numero.length>25)continue;
+                const ini=Math.max(0,m.index-150), fim=Math.min(texto.length,m.index+m[0].length+180);
+                const contexto=texto.slice(ini,fim);
+                // Exige contexto contratual próximo para não confundir CPF, processo, benefício ou datas.
+                if(!/(contrat[oa]|m[uú]tuo|empr[eé]stimo|consignad[oa])/i.test(contexto))continue;
+                if(/\b(?:CPF|NIT|NB|benef[ií]cio|processo)\s*(?:n[ºo.]?\s*)?$/i.test(texto.slice(Math.max(0,m.index-35),m.index)))continue;
+                const trecho=texto.slice(Math.max(0,m.index-420),Math.min(texto.length,m.index+m[0].length+520));
+                const banco=(contexto.match(/\bBanco\s+[A-Z0-9À-Ú][A-Z0-9À-Ú .&-]{1,55}/i)||[])[0]||'';
+                achados.push({numero,pagina,trecho,contexto,banco:banco.trim(),classe:classificarTrechoDecisao(trecho)});
+            }
+            return achados;
+        }
+        function analisarRestituicaoNoDispositivo(paginas){
+            // Examina exclusivamente o capítulo DISPOSITIVO; não usa a fundamentação.
+            const linhas=[];
+            paginas.forEach((items,idx)=>{
+                const texto=items.slice().sort((a,b)=>b.y-a.y||a.x-b.x).map(i=>i.t).join(' ').replace(/\s+/g,' ').trim();
+                linhas.push({pagina:idx+1,texto});
+            });
+            const inicio=linhas.findIndex(x=>/\b(?:III\s*[.\-–—]?\s*DISPOSITIVO|DISPOSITIVO)\b/i.test(x.texto));
+            if(inicio<0)return {status:'nao_identificado',trecho:'Não foi localizado um capítulo identificado como DISPOSITIVO.',paginas:[]};
+            const bloco=[];
+            for(let i=inicio;i<linhas.length;i++){
+                let t=linhas[i].texto;
+                if(i>inicio && /^\s*(?:IV\s*[.\-–—]|DISPOSIÇÕES FINAIS|PUBLIQUE-SE|INTIMEM-SE)/i.test(t))break;
+                bloco.push({pagina:linhas[i].pagina,texto:t});
+            }
+            const completo=bloco.map(x=>x.texto).join(' ');
+            const norm=completo.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+            const dobro=/\b(?:em dobro|devolu[cç][aã]o dobrada|restitui[cç][aã]o em dobro|repeti[cç][aã]o do ind[eé]bito em dobro)\b/i.test(completo);
+            const simples=/\b(?:de forma simples|restitui[cç][aã]o simples|em forma simples)\b/i.test(completo);
+            let status=dobro&&simples?'misto':dobro?'dobro':simples?'simples':'nao_identificado';
+            const padrao=dobro?/(?:.{0,100}\bem dobro\b.{0,160}|.{0,100}devolu[cç][aã]o dobrada.{0,160})/i:simples?/(?:.{0,100}de forma simples.{0,160}|.{0,100}restitui[cç][aã]o simples.{0,160})/i:null;
+            const trecho=padrao?(completo.match(padrao)||[])[0]:completo.slice(0,500);
+            const paginasUsadas=[...new Set(bloco.filter(x=>/em dobro|de forma simples|restitui[cç][aã]o/i.test(x.texto)).map(x=>x.pagina))];
+            return {status,trecho:trecho||'Não foi localizada determinação expressa sobre a forma de restituição no dispositivo.',paginas:paginasUsadas.length?paginasUsadas:[linhas[inicio].pagina]};
+        }
+        function renderizarResumoDispositivo(info){
+            const out=document.getElementById('decisaoResultados');
+            if(!out||!info)return;
+            const mapa={dobro:['RESTITUIÇÃO EM DOBRO','#dcfce7','#166534'],simples:['RESTITUIÇÃO SIMPLES','#dbeafe','#1e40af'],misto:['RESTITUIÇÃO COM CRITÉRIOS DISTINTOS','#fef3c7','#92400e'],nao_identificado:['FORMA DE RESTITUIÇÃO NÃO IDENTIFICADA','#f1f5f9','#475569']};
+            const [titulo,fundo,cor]=mapa[info.status]||mapa.nao_identificado;
+            const paginas=info.paginas&&info.paginas.length?info.paginas.join(', '):'—';
+            out.insertAdjacentHTML('afterbegin',`<section style="border:1px solid #d7dee8;border-left:4px solid ${cor};border-radius:10px;padding:14px 16px;margin:12px 0;background:#fff"><div style="font-size:11px;letter-spacing:.07em;font-weight:800;color:#64748b">LEITURA EXCLUSIVA DO DISPOSITIVO</div><div style="display:inline-block;margin:7px 0;padding:6px 10px;border-radius:20px;background:${fundo};color:${cor};font-weight:800;font-size:12px">${titulo}</div><div style="font-size:13px;color:#334155"><strong>Página(s):</strong> ${paginas}</div><blockquote style="margin:9px 0 0;padding:9px 12px;border-left:3px solid #cbd5e1;background:#f8fafc;color:#334155;font-size:13px;line-height:1.5">${formatarTitulosEstruturaisDecisao(info.trecho)}</blockquote><div style="font-size:11px;color:#64748b;margin-top:8px">Esta indicação considera somente o texto localizado no capítulo DISPOSITIVO. Menções à devolução em dobro na fundamentação não são usadas para esta classificação.</div></section>`);
+        }
         async function analisarDecisaoContratos(){
             const file=document.getElementById('decisaoInput').files[0];
             const status=document.getElementById('decisaoStatus');
             const out=document.getElementById('decisaoResultados');
             if(!file){status.textContent='Selecione a decisão judicial em PDF.';return;}
-            if(!contratosHiscns.length){status.textContent='Leia primeiro o HISCONSIG e o HISCRE para comparar os contratos reconhecidos na decisão.';return;}
-            status.textContent='Lendo decisão e identificando contratos e fundamentos...';out.innerHTML='';
+            status.textContent='Lendo integralmente a decisão e identificando números de contratos...';out.innerHTML='';
             try{
                 const paginas=await obterPaginasPDF(file);
-                const numeros=contratosHiscns.map(c=>c.numero);
+                window.resultadoDispositivoDecisao=analisarRestituicaoNoDispositivo(paginas);
+                nomeParteDecisaoIdentificado=extrairNomeParteDecisao(paginas);
                 const achados=[];
                 paginas.forEach((items,idx)=>{
                     const texto=items.slice().sort((a,b)=>b.y-a.y||a.x-b.x).map(i=>i.t).join(' ').replace(/\s+/g,' ');
-                    numeros.forEach(numero=>{
-                        // Aceita o número contínuo ou com pontos, barras, hífens e espaços entre dígitos.
-                        const padrao=new RegExp(numero.split('').join('[\\s./-]*'),'g');
-                        let m;
-                        while((m=padrao.exec(texto))!==null){
-                            const pos=m.index;
-                            const trecho=texto.slice(Math.max(0,pos-420),Math.min(texto.length,pos+m[0].length+520));
-                            achados.push({numero,pagina:idx+1,trecho,classe:classificarTrechoDecisao(trecho)});
-                            if(!m[0].length) padrao.lastIndex++;
-                        }
-                    });
+                    achados.push(...extrairNumeroContratosDecisao(texto,idx+1));
                 });
+                // Consolida ocorrências repetidas do mesmo número, sem converter o número em valor numérico.
+                const mapa=new Map();
+                achados.forEach(a=>{if(!mapa.has(a.numero))mapa.set(a.numero,{numero:a.numero,itens:[],banco:a.banco,estado:'presumido'});const c=mapa.get(a.numero);c.itens.push(a);if(!c.banco&&a.banco)c.banco=a.banco;});
+                decisaoContratosIdentificados=[...mapa.values()];
                 window.resultadoLeituraDecisao=achados;
-                if(!achados.length){
-                    out.innerHTML='<div class="warning-box">Nenhum número de contrato do HISCONSIG foi localizado no texto extraível da decisão. Se o PDF for digitalizado, será necessário OCR; também confira se os números aparecem com máscara ou parcialmente.</div>';
-                    status.textContent=`Decisão lida: ${paginas.length} páginas.`;return;
+                abrirModalNomeDecisao(nomeParteDecisaoIdentificado, nomeParteDecisaoIdentificado?1:null);
+                if(!decisaoContratosIdentificados.length){
+                    out.innerHTML='<div class="warning-box">Nenhum número de contrato foi reconhecido no texto extraível. O leitor agora pesquisa independentemente do HISCONSIG. Se o PDF for digitalizado como imagem, poderá ser necessário OCR; confira também se o número aparece de forma parcial ou em imagem.</div>';
+                    renderizarResumoDispositivo(window.resultadoDispositivoDecisao);
+                    status.textContent=`Decisão lida: ${paginas.length} páginas examinadas. Nenhum contrato presumido foi identificado.`;return;
                 }
-                const porContrato=numeros.map(n=>({numero:n,itens:achados.filter(a=>a.numero===n)})).filter(x=>x.itens.length);
-                const cards=porContrato.map(c=>{
-                    const classes=[...new Set(c.itens.map(i=>i.classe))];
-                    const principal=classes.length===1?classes[0]:'Contextos divergentes';
-                    const cls=principal==='Favorável'||principal==='Parcialmente favorável'?'#e6fffa':principal==='Desfavorável'?'#fff5f5':'#fffaf0';
-                    return `<div style="border:1px solid #dbe3ec;border-radius:7px;padding:12px;margin:8px 0;background:${cls}"><div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><strong>Contrato ${c.numero}</strong><strong>${principal}</strong><button class="btn btn-success" style="width:auto;padding:7px 12px" onclick="sugerirContratoDecisao('${c.numero}')">Selecionar para cruzamento</button></div>${c.itens.map(i=>`<div style="margin-top:9px;font-size:13px"><strong>Página ${i.pagina} — ${i.classe}</strong><p style="margin:4px 0;line-height:1.5">…${i.trecho.replace(/</g,'&lt;').replace(/>/g,'&gt;')}…</p></div>`).join('')}</div>`;
-                }).join('');
-                out.innerHTML=`<div class="info-box"><strong>Contratos encontrados:</strong> ${porContrato.length}. A classificação considera expressões próximas à referência do contrato; não substitui a leitura integral do dispositivo e da fundamentação.</div>${cards}`;
-                status.textContent=`Análise concluída: ${paginas.length} páginas examinadas; ${achados.length} ocorrências de números de contratos.`;
-            }catch(e){console.error(e);status.textContent='Não foi possível ler a decisão. Verifique se o PDF está íntegro ou protegido.';}
+                renderizarContratosPresumidosDecisao();
+                renderizarResumoDispositivo(window.resultadoDispositivoDecisao);
+                status.textContent=`Análise concluída: ${paginas.length} páginas examinadas; ${decisaoContratosIdentificados.length} números de contrato presumidos identificados. Dispositivo analisado separadamente.`;
+            }catch(e){console.error(e);status.textContent='Não foi possível ler a decisão. Verifique se o PDF está íntegro, protegido ou digitalizado como imagem.';}
+        }
+        function renderizarContratosPresumidosDecisao(){
+            const out=document.getElementById('decisaoResultados');
+            if(!decisaoContratosIdentificados.length){out.innerHTML='';return;}
+            const cards=decisaoContratosIdentificados.map((c,idx)=>{
+                const classes=[...new Set(c.itens.map(i=>i.classe))];
+                const principal=classes.length===1?classes[0]:'Contextos divergentes';
+                const favor=principal==='Favorável'||principal==='Parcialmente favorável';
+                const cls=favor?'#f0fdf8':principal==='Desfavorável'?'#fff5f5':'#fffaf0';
+                const existeHiscns=contratosHiscns.some(h=>h.numero===c.numero);
+                const estado=c.estado==='validado'?'<span class="badge" style="background:#d1fae5;color:#065f46;padding:4px 8px;border-radius:20px">VALIDADO PELO USUÁRIO</span>':c.estado==='descartado'?'<span class="badge" style="background:#fee2e2;color:#991b1b;padding:4px 8px;border-radius:20px">DESCARTADO</span>':'<span class="badge" style="background:#fef3c7;color:#92400e;padding:4px 8px;border-radius:20px">CONTRATO PRESUMIDO</span>';
+                const acoes=c.estado==='presumido'?`<button class="btn btn-success" style="width:auto;padding:7px 12px" onclick="definirEstadoContratoDecisao(${idx},'validado')">Validar contrato</button><button class="btn btn-secondary" style="width:auto;padding:7px 12px" onclick="definirEstadoContratoDecisao(${idx},'descartado')">Descartar</button>`:c.estado==='validado'?`<button class="btn btn-primary" style="width:auto;padding:7px 12px" onclick="definirEstadoContratoDecisao(${idx},'presumido')">Voltar para presumido</button>${existeHiscns?`<button class="btn btn-success" style="width:auto;padding:7px 12px" onclick="sugerirContratoDecisao('${c.numero}')">Selecionar no HISCONSIG</button>`:'<small style="color:#805b12">Validado, mas não consta no HISCONSIG carregado. Para cruzar valores, será necessário localizar o extrato correspondente.</small>'}`:`<button class="btn btn-primary" style="width:auto;padding:7px 12px" onclick="definirEstadoContratoDecisao(${idx},'presumido')">Restaurar como presumido</button>`;
+                return `<div style="border:1px solid #dbe3ec;border-radius:9px;padding:14px;margin:10px 0;background:${cls}"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:space-between"><div><div style="font-size:11px;color:#64748b;font-weight:700;letter-spacing:.06em">NÚMERO IDENTIFICADO NA DECISÃO</div><strong style="font-size:19px;letter-spacing:.02em">${escaparHTMLDecisao(c.numero)}</strong></div>${estado}</div><div style="margin-top:8px;font-size:13px;color:#334155"><strong>Instituição:</strong> ${escaparHTMLDecisao(c.banco||'Não identificada no contexto extraído')}<br><strong>Classificação auxiliar:</strong> ${escaparHTMLDecisao(principal)}<br><strong>Correspondência no HISCONSIG carregado:</strong> ${existeHiscns?'Sim':'Não identificada'}</div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:11px">${acoes}</div>${c.itens.map(i=>`<div style="margin-top:12px;padding-top:10px;border-top:1px solid #e2e8f0;font-size:13px"><strong>Página ${i.pagina} — ${escaparHTMLDecisao(i.classe)}</strong><p style="margin:5px 0;line-height:1.55;color:#334155">…${formatarTitulosEstruturaisDecisao(i.trecho)}…</p></div>`).join('')}</div>`;
+            }).join('');
+            const validados=decisaoContratosIdentificados.filter(c=>c.estado==='validado').length;
+            out.innerHTML=`<div class="info-box"><strong>${decisaoContratosIdentificados.length} número(s) presumido(s) identificado(s).</strong><br>Todos começam como <strong>CONTRATO PRESUMIDO</strong>. A classificação judicial é auxiliar. Você decide validar, descartar ou manter pendente. A análise não depende de o contrato constar previamente no HISCONSIG.</div><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0"><strong>Validados por você: ${validados}</strong><button class="btn btn-primary" style="width:auto;padding:7px 12px" onclick="abrirModalNomeDecisao(nomeParteDecisaoIdentificado,nomeParteDecisaoIdentificado?1:null)">Conferir identificação da parte</button></div>${cards}`;
+        }
+        function definirEstadoContratoDecisao(indice,estado){
+            const c=decisaoContratosIdentificados[indice];if(!c)return;c.estado=estado;renderizarContratosPresumidosDecisao();
         }
         function sugerirContratoDecisao(numero){
-            const el=[...document.querySelectorAll('.contrato-selecao')].find(x=>normalizarContrato(x.value)===numero);
+            const el=[...document.querySelectorAll('.contrato-selecao')].find(x=>normalizarContrato(x.value)===normalizarContrato(numero));
             if(el){el.checked=true;document.getElementById('contratosPainel').scrollIntoView({behavior:'smooth',block:'center'});}
+            else{const out=document.getElementById('decisaoResultados');const aviso=document.createElement('div');aviso.className='warning-box';aviso.textContent=`O contrato ${numero} foi validado, mas não está entre os contratos extraídos do HISCONSIG carregado. Carregue o extrato correspondente para cruzar parcela, período e lançamentos no HISCRE.`;out.prepend(aviso);}
         }
         let resultadoContratosAtual = [];
         function cruzarContratosSelecionados(){
@@ -1431,7 +1901,9 @@
             const doc=new jsPDF({orientation:'landscape',unit:'mm',format:'a4'});
             const margem=14, largura=doc.internal.pageSize.getWidth();
             const dataHora=new Date().toLocaleString('pt-BR');
-            const titular=nomesDocumentosConsig.hiscns||nomesDocumentosConsig.hiscre||'Não identificado';
+            const nomeParteInformado=(document.getElementById('consigNomeParte')?.value||'').trim();
+            const numeroProcessoInformado=(document.getElementById('consigNumeroProcesso')?.value||'').trim();
+            const titular=nomeParteInformado||nomesDocumentosConsig.hiscns||nomesDocumentosConsig.hiscre||'Não identificado';
             const observacoes=(document.getElementById('observacoesRelatorioContratos')?.value||'').trim();
             const nomeHiscns=nomesDocumentosConsig.hiscns||'Não identificado';
             const nomeHiscre=nomesDocumentosConsig.hiscre||'Não identificado';
@@ -1442,14 +1914,13 @@
             doc.setTextColor(255,255,255);doc.setFont('helvetica','bold');doc.setFontSize(17);doc.text('CONSIG-JUS | RELATÓRIO DE CRUZAMENTO',margem,12);
             doc.setFont('helvetica','normal');doc.setFontSize(9);doc.text('HISCONSIG × HISCRE',margem,20);
             let y=36;doc.setTextColor(35,45,58);doc.setFontSize(10);
-            doc.setFont('helvetica','bold');doc.text('Titular identificado',margem,y);doc.setFont('helvetica','normal');doc.text(String(titular),margem+39,y);y+=6;
-            doc.setFont('helvetica','bold');doc.text('Nome no HISCONSIG',margem,y);doc.setFont('helvetica','normal');doc.text(String(nomeHiscns),margem+39,y);y+=6;
-            doc.setFont('helvetica','bold');doc.text('Nome no HISCRE',margem,y);doc.setFont('helvetica','normal');doc.text(String(nomeHiscre),margem+39,y);y+=6;
-            doc.setFont('helvetica','bold');doc.text('Conferência de identidade',margem,y);doc.setFont('helvetica','normal');doc.text(identidade,margem+48,y);y+=6;
+            doc.setFont('helvetica','bold');doc.text('Parte autora',margem,y);doc.setFont('helvetica','normal');doc.text(String(titular),margem+39,y);y+=6;
+            doc.setFont('helvetica','bold');doc.text('Número do processo',margem,y);doc.setFont('helvetica','normal');doc.text(numeroProcessoInformado||'Não informado',margem+39,y);y+=6;
+            // Os nomes extraídos e a conferência interna permanecem na tela, mas não são exibidos no PDF.
             doc.setFont('helvetica','bold');doc.text('Emitido em',margem,y);doc.setFont('helvetica','normal');doc.text(dataHora,margem+22,y);y+=9;
             doc.setFont('helvetica','bold');doc.setFontSize(11);doc.text('Contratos incluídos',margem,y);y+=3;
             const contratosBody=resultadoContratosAtual.map(c=>[c.numero,formatarMoedaBR(c.parcela),`${c.inicio} a ${c.fim}`,String(c.candidatos.length),String(c.encontrados.length)]);
-            doc.autoTable({startY:y,head:[['Número do contrato','Parcela','Período','Rubrica 216 no período','Correspondências exatas']],body:contratosBody,theme:'grid',styles:{fontSize:8,cellPadding:2.5,textColor:[45,55,72]},headStyles:{fillColor:[44,82,130],textColor:255},margin:{left:margem,right:margem}});
+            doc.autoTable({startY:y,head:[['Número do contrato','Parcela','Período','Rubrica 216 no período','Correspondências exatas']],body:contratosBody,theme:'grid',styles:{fontSize:9.5,cellPadding:3.2,minCellHeight:8,textColor:[45,55,72]},headStyles:{fillColor:[44,82,130],textColor:255},margin:{left:margem,right:margem}});
             y=doc.lastAutoTable.finalY+9;
             const competencias=[...new Set(resultadoContratosAtual.flatMap(c=>c.encontrados.map(r=>r.competencia)))].sort((a,b)=>mesIndice(a)-mesIndice(b));
             const somar=document.getElementById('somarContratos')?.checked;
@@ -1464,17 +1935,28 @@
             const totalRow=['TOTAL',...totais.map(formatarMoedaBR)];if(somar)totalRow.push(formatarMoedaBR(totais.reduce((a,b)=>a+b,0)));body.push(totalRow);
             if(y>doc.internal.pageSize.getHeight()-35){doc.addPage();y=18;}
             doc.setFont('helvetica','bold');doc.setFontSize(11);doc.text('Lançamentos por competência',margem,y);y+=3;
-            doc.autoTable({startY:y,head:[head],body,theme:'grid',styles:{fontSize:7.5,cellPadding:2.1,overflow:'linebreak',textColor:[45,55,72]},headStyles:{fillColor:[30,58,95],textColor:255},alternateRowStyles:{fillColor:[246,249,252]},columnStyles:{0:{cellWidth:25}},margin:{left:margem,right:margem}});
+            doc.autoTable({startY:y,head:[head],body,theme:'grid',styles:{fontSize:9,cellPadding:3, minCellHeight:8,overflow:'linebreak',textColor:[45,55,72]},headStyles:{fillColor:[30,58,95],textColor:255},alternateRowStyles:{fillColor:[246,249,252]},columnStyles:{0:{cellWidth:25}},margin:{left:margem,right:margem}});
             y=doc.lastAutoTable.finalY+9;
             if(observacoes){
                 if(y>doc.internal.pageSize.getHeight()-28){doc.addPage();y=18;}
-                doc.setFont('helvetica','bold');doc.setFontSize(10);doc.text('Observações / identificação do documento',margem,y);y+=5;
-                doc.setFont('helvetica','normal');doc.setFontSize(9);
-                const linhasObs=doc.splitTextToSize(observacoes,largura-2*margem);
-                linhasObs.forEach(linha=>{if(y>doc.internal.pageSize.getHeight()-15){doc.addPage();y=18;}doc.text(linha,margem,y);y+=4.5;});
+                doc.setFillColor(243,247,251);doc.setDrawColor(210,220,232);
+                doc.setFont('helvetica','bold');doc.setFontSize(11);doc.text('Observações / identificação do documento',margem,y);y+=7;
+                doc.setFont('helvetica','normal');doc.setFontSize(10.5);
+                const linhasObs=doc.splitTextToSize(observacoes,largura-2*margem-10);
+                const alturaObs=Math.max(15,linhasObs.length*5.5+8);
+                if(y+alturaObs>doc.internal.pageSize.getHeight()-12){doc.addPage();y=18;}
+                doc.roundedRect(margem,y-5,largura-2*margem,alturaObs,2,2,'FD');
+                linhasObs.forEach(linha=>{if(y>doc.internal.pageSize.getHeight()-15){doc.addPage();y=18;}doc.text(linha,margem+5,y);y+=5.5;});
             }
             const paginas=doc.getNumberOfPages();
-            for(let i=1;i<=paginas;i++){doc.setPage(i);doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(110,120,130);doc.text(`Consig-Jus • Página ${i} de ${paginas}`,largura-margem,doc.internal.pageSize.getHeight()-7,{align:'right'});}
+            for(let i=1;i<=paginas;i++){
+                doc.setPage(i);
+                const rodapeY=doc.internal.pageSize.getHeight()-7;
+                doc.setFont('helvetica','normal');doc.setFontSize(7.5);doc.setTextColor(95,105,118);
+                doc.text('Consig-Jus — Sistema desenvolvido internamente na Contadoria dos Juizados Especiais Federais em Recife/PE',margem,rodapeY);
+                doc.setFontSize(8);doc.setTextColor(110,120,130);
+                doc.text(`Consig-Jus • Página ${i} de ${paginas}`,largura-margem,rodapeY,{align:'right'});
+            }
             const dataNome=new Date().toISOString().slice(0,10);
             doc.save(`relatorio-consigjus-${dataNome}.pdf`);
         }

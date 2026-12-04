@@ -1726,7 +1726,7 @@ Registre aqui observações que deverão constar no relatório PDF."></textarea>
         function fecharModalNomeDecisao(){const modal=document.getElementById('modalNomeDecisao');modal.classList.remove('show');modal.setAttribute('aria-hidden','true');}
         function escaparHTML(v){return String(v??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
         // Neutraliza conteúdo de documentos antes de abrir CSV/Excel, evitando fórmulas injetadas.
-        function protegerCampoPlanilha(v){const t=String(v??'').replace(/[\t\r\n]/g,' ').trim();return /^[\s]*[=+\-@\u0009\u000D]/.test(t)?`'${t}`:t;}
+        function protegerCampoPlanilha(v){const t=String(v??'').replace(/[\t\r\n]/g,' ').trim();const perigoso=/^[=+@]/.test(t)||(/^-(?!\d+(?:,\d+)?$)/.test(t));return perigoso?`'${t}`:t;}
         function campoCSV(v){const t=protegerCampoPlanilha(v).replace(/"/g,'""');return `"${t}"`;}
         function escaparHTMLDecisao(v){return String(v??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
         function formatarTitulosEstruturaisDecisao(texto){

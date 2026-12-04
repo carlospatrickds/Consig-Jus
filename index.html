@@ -1396,7 +1396,7 @@ Registre aqui observações que deverão constar no relatório PDF."></textarea>
                 status.textContent='Conferindo os titulares dos HISCONSIG selecionados...';
                 const dados=await Promise.all(hiscns.map(async d=>({doc:d,paginas:await obterPaginasPDF(d.file)})));
                 const nomes=dados.map(x=>extrairNomeDocumento(x.paginas,'HISCONSIG')).filter(Boolean);
-                const normalizarNome=n=>String(n||'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toUpperCase().replace(/[^A-Z]/g,'');
+                const normalizarNome=n=>String(n||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().replace(/[^A-Z]/g,'');
                 const nomesUnicos=[...new Set(nomes.map(normalizarNome))];
                 if(nomesUnicos.length>1){
                     alert('Os HISCONSIG selecionados apresentam titulares diferentes. Selecione somente extratos da mesma pessoa para evitar misturar contratos.');

@@ -946,7 +946,7 @@ Registre aqui observações que deverão constar no relatório PDF."></textarea>
             if (file && file.type === 'application/pdf') {
                 uploadedFile = file;
                 document.getElementById('fileInfo').style.display = 'block';
-                document.getElementById('fileInfo').innerHTML = `<strong>✅ Arquivo selecionado:</strong><br>${file.name}`;
+                document.getElementById('fileInfo').innerHTML = `<strong>✅ Arquivo selecionado:</strong><br>${escaparHTML(file.name)}`;
                 document.getElementById('btnClear').style.display = 'block';
                 document.getElementById('statusInfo').innerHTML = `<span style="color: #ed8936;">⏳ Lendo automaticamente...</span>`;
                 processPDF();
@@ -1336,13 +1336,13 @@ Registre aqui observações que deverão constar no relatório PDF."></textarea>
             const preH= document.getElementById('seletorHiscns');
             const preC= document.getElementById('seletorHiscre');
             const oldH=[...preH.selectedOptions].map(o=>o.value), oldC=preC.value;
-            preH.innerHTML=hiscns.map(d=>`<option value="${d.indice}">${escaparHTMLDecisao(d.file.name)} — ${d.nome||'titular não localizado'} · ${d.paginas} pág.</option>`).join('');
-            preC.innerHTML=hiscres.map(d=>`<option value="${d.indice}">${escaparHTMLDecisao(d.file.name)} — ${d.beneficio} · ${d.nome||'titular não localizado'} · ${d.nb||'NB não localizado'}</option>`).join('');
+            preH.innerHTML=hiscns.map(d=>`<option value="${d.indice}">${escaparHTMLDecisao(d.file.name)} — ${escaparHTML(d.nome||'titular não localizado')} · ${d.paginas} pág.</option>`).join('');
+            preC.innerHTML=hiscres.map(d=>`<option value="${d.indice}">${escaparHTMLDecisao(d.file.name)} — ${escaparHTML(d.beneficio)} · ${escaparHTML(d.nome||'titular não localizado')} · ${escaparHTML(d.nb||'NB não localizado')}</option>`).join('');
             const preservar=oldH.filter(v=>hiscns.some(d=>String(d.indice)===v));
             [...preH.options].forEach(o=>o.selected=preservar.length?preservar.includes(o.value):true);
             if(hiscres.some(d=>String(d.indice)===oldC))preC.value=oldC;
             selecao.style.display=(hiscns.length&&hiscres.length)?'block':'none';
-            judicial.innerHTML=judiciais.length?`<div style="padding:12px;border:1px solid #dbe4ee;border-radius:9px;background:#fff"><strong style="color:#1e3a5f">Documentos judiciais — ordem cronológica</strong><div style="font-size:12px;color:#64748b;margin:4px 0 8px">Cada peça é analisada individualmente. A sentença, decisões e acórdãos permanecem separados.</div>${judiciais.map(d=>`<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:9px 0;border-top:1px solid #edf1f5"><div style="flex:1;min-width:180px"><strong>${escaparHTMLDecisao(rotuloTipoDocumento(d.tipo))}</strong><div style="font-size:12px;color:#64748b">${escaparHTMLDecisao(d.file.name)} · ${d.dataDocumento||'data não localizada'} · ${d.paginas} pág.</div></div><button class="btn btn-primary" style="width:auto;margin:0;padding:7px 11px" onclick="analisarArquivoJudicial(${d.indice})">Analisar esta peça</button></div>`).join('')}</div>`:'';
+            judicial.innerHTML=judiciais.length?`<div style="padding:12px;border:1px solid #dbe4ee;border-radius:9px;background:#fff"><strong style="color:#1e3a5f">Documentos judiciais — ordem cronológica</strong><div style="font-size:12px;color:#64748b;margin:4px 0 8px">Cada peça é analisada individualmente. A sentença, decisões e acórdãos permanecem separados.</div>${judiciais.map(d=>`<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:9px 0;border-top:1px solid #edf1f5"><div style="flex:1;min-width:180px"><strong>${escaparHTMLDecisao(rotuloTipoDocumento(d.tipo))}</strong><div style="font-size:12px;color:#64748b">${escaparHTMLDecisao(d.file.name)} · ${escaparHTML(d.dataDocumento||'data não localizada')} · ${d.paginas} pág.</div></div><button class="btn btn-primary" style="width:auto;margin:0;padding:7px 11px" onclick="analisarArquivoJudicial(${d.indice})">Analisar esta peça</button></div>`).join('')}</div>`:'';
             out.innerHTML=`<div style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;margin:10px 0"><strong>${docs.length} documento(s) recebido(s) e lido(s)</strong><span style="font-size:12px;color:#64748b">Ajuste a classificação quando necessário e remova arquivos incorretos.</span></div>${rows}`;
             const tiposContados=docs.reduce((acc,d)=>(acc[d.tipo]=(acc[d.tipo]||0)+1,acc),{});
             status.textContent=`✓ ${docs.length} PDF(s) carregado(s): ${hiscres.length} HISCRE, ${hiscns.length} HISCONSIG e ${judiciais.length} peça(s) judicial(is).${avisoExtra?' '+avisoExtra:''}`;
@@ -1421,7 +1421,7 @@ Registre aqui observações que deverão constar no relatório PDF."></textarea>
                 nomesDocumentosConsig.hiscre=extrairNomeDocumento(paginasHiscre,'HISCRE');
                 sincronizarNomeParteComHiscre(nomesDocumentosConsig.hiscre);
                 renderizarConferenciaIdentidade();
-                document.getElementById('listaContratosSelecao').innerHTML=contratosHiscns.map(contrato=>`<label style="display:flex;align-items:flex-start;gap:9px;padding:10px;border:1px solid #dbe3ec;border-radius:6px;background:#fff;font-weight:400;cursor:pointer"><input type="checkbox" class="contrato-selecao" value="${contrato.numero}" style="width:auto;margin-top:3px"><span><strong>${contrato.numero}</strong><br><small>Parcela: ${formatarMoedaBR(contrato.parcela)} | ${contrato.inicio} a ${contrato.fim}</small></span></label>`).join('');
+                document.getElementById('listaContratosSelecao').innerHTML=contratosHiscns.map(contrato=>`<label style="display:flex;align-items:flex-start;gap:9px;padding:10px;border:1px solid #dbe3ec;border-radius:6px;background:#fff;font-weight:400;cursor:pointer"><input type="checkbox" class="contrato-selecao" value="${escaparHTML(contrato.numero)}" style="width:auto;margin-top:3px"><span><strong>${escaparHTML(contrato.numero)}</strong><br><small>Parcela: ${formatarMoedaBR(contrato.parcela)} | ${escaparHTML(contrato.inicio)} a ${escaparHTML(contrato.fim)}</small></span></label>`).join('');
                 document.getElementById('contratosPainel').style.display='block';
                 status.textContent=`Leitura concluída: ${hiscns.length} HISCONSIG(s), ${contratosHiscns.length} contratos e ${rubricasHiscreConsig.length} lançamentos da rubrica 216 no HISCRE selecionado.`;
                 if(!contratosHiscns.length)status.textContent+=' Não foi possível reconhecer os contratos automaticamente neste leiaute.';
@@ -1663,7 +1663,7 @@ Registre aqui observações que deverão constar no relatório PDF."></textarea>
             if(ambos&&!compativel){classe='';aviso='ATENÇÃO: os nomes identificados no HISCONSIG e no HISCRE são diferentes. O cruzamento ficará bloqueado para evitar associação de documentos de pessoas distintas.';}
             else if(!ambos){aviso='Não foi possível confirmar automaticamente a identidade pelos dois documentos. Confira os nomes antes de cruzar os contratos.';}
             el.style.display='block';
-            el.innerHTML=`<div class="consig-identidade"><div class="consig-identidade-card ${a?'match':'pending'}"><div class="eyebrow">Titular identificado no HISCONSIG</div><div class="nome">${a||'Nome não localizado'}</div><div class="arquivo">Extrato de empréstimo consignado</div></div><div class="consig-identidade-card ${b?'match':'pending'}"><div class="eyebrow">Titular identificado no HISCRE</div><div class="nome">${b||'Nome não localizado'}</div><div class="arquivo">Histórico de créditos</div></div></div><div class="consig-alerta-identidade ${classe}"><strong>${compativel?'Identidade compatível': 'Conferência de identidade necessária'}</strong><br>${aviso}${!compativel?`<label><input type="checkbox" id="confirmarIdentidadeManual" onchange="identidadeConfirmadaManualmente=this.checked" style="width:auto;margin-top:3px"> Conferi os documentos e confirmo que pertencem à mesma pessoa, apesar da divergência ou ausência de identificação automática.</label>`:''}</div>`;
+            el.innerHTML=`<div class="consig-identidade"><div class="consig-identidade-card ${a?'match':'pending'}"><div class="eyebrow">Titular identificado no HISCONSIG</div><div class="nome">${escaparHTML(a||'Nome não localizado')}</div><div class="arquivo">Extrato de empréstimo consignado</div></div><div class="consig-identidade-card ${b?'match':'pending'}"><div class="eyebrow">Titular identificado no HISCRE</div><div class="nome">${escaparHTML(b||'Nome não localizado')}</div><div class="arquivo">Histórico de créditos</div></div></div><div class="consig-alerta-identidade ${classe}"><strong>${compativel?'Identidade compatível': 'Conferência de identidade necessária'}</strong><br>${escaparHTML(aviso)}${!compativel?`<label><input type="checkbox" id="confirmarIdentidadeManual" onchange="identidadeConfirmadaManualmente=this.checked" style="width:auto;margin-top:3px"> Conferi os documentos e confirmo que pertencem à mesma pessoa, apesar da divergência ou ausência de identificação automática.</label>`:''}</div>`;
             identidadeConfirmadaManualmente=compativel;
         }
 
@@ -1681,7 +1681,7 @@ Registre aqui observações que deverão constar no relatório PDF."></textarea>
                 nomesDocumentosConsig.hiscre=extrairNomeDocumento(pb,'HISCRE');
                 sincronizarNomeParteComHiscre(nomesDocumentosConsig.hiscre);
                 renderizarConferenciaIdentidade();
-                document.getElementById('listaContratosSelecao').innerHTML=contratosHiscns.map((c,i)=>`<label style="display:flex;align-items:flex-start;gap:9px;padding:10px;border:1px solid #dbe3ec;border-radius:6px;background:#fff;font-weight:400;cursor:pointer"><input type="checkbox" class="contrato-selecao" value="${c.numero}" style="width:auto;margin-top:3px"><span><strong>${c.numero}</strong><br><small>Parcela: ${formatarMoedaBR(c.parcela)} | ${c.inicio} a ${c.fim}</small></span></label>`).join('');
+                document.getElementById('listaContratosSelecao').innerHTML=contratosHiscns.map((c,i)=>`<label style="display:flex;align-items:flex-start;gap:9px;padding:10px;border:1px solid #dbe3ec;border-radius:6px;background:#fff;font-weight:400;cursor:pointer"><input type="checkbox" class="contrato-selecao" value="${escaparHTML(c.numero)}" style="width:auto;margin-top:3px"><span><strong>${escaparHTML(c.numero)}</strong><br><small>Parcela: ${formatarMoedaBR(c.parcela)} | ${escaparHTML(c.inicio)} a ${escaparHTML(c.fim)}</small></span></label>`).join('');
                 document.getElementById('contratosPainel').style.display='block';
                 st.textContent=`Leitura concluída: ${contratosHiscns.length} contratos e ${rubricasHiscreConsig.length} lançamentos da rubrica 216 encontrados no HISCRE.`;
                 if(!contratosHiscns.length) st.textContent+=' Não foi possível reconhecer os contratos automaticamente neste leiaute.';
@@ -1714,13 +1714,14 @@ Registre aqui observações que deverão constar no relatório PDF."></textarea>
         function abrirModalNomeDecisao(nome,pagina){
             const corpo=document.getElementById('corpoModalNomeDecisao');
             if(nome){
-                corpo.innerHTML=`<div class="modal-info-card"><span>Nome identificado na decisão</span><strong>${nome.replace(/</g,'&lt;').replace(/>/g,'&gt;')}</strong><small>Localização provável: página ${pagina||1}. Confira se corresponde ao titular dos extratos.</small></div><p style="margin-top:14px;color:#4a5568">A identificação é apenas informativa. Você decide se os documentos pertencem à mesma pessoa e se deseja prosseguir.</p>`;
+                corpo.innerHTML=`<div class="modal-info-card"><span>Nome identificado na decisão</span><strong>${escaparHTML(nome)}</strong><small>Localização provável: página ${pagina||1}. Confira se corresponde ao titular dos extratos.</small></div><p style="margin-top:14px;color:#4a5568">A identificação é apenas informativa. Você decide se os documentos pertencem à mesma pessoa e se deseja prosseguir.</p>`;
             }else{
                 corpo.innerHTML='<div class="consig-alerta-identidade pending"><strong>Nome da parte autora não identificado</strong><br>Não foi localizado um nome explícito da parte autora no texto extraível da decisão. Isso não impede a análise dos contratos. Você decide se deseja prosseguir e confirmar a correspondência dos documentos.</div>';
             }
             const modal=document.getElementById('modalNomeDecisao');modal.classList.add('show');modal.setAttribute('aria-hidden','false');
         }
         function fecharModalNomeDecisao(){const modal=document.getElementById('modalNomeDecisao');modal.classList.remove('show');modal.setAttribute('aria-hidden','true');}
+        function escaparHTML(v){return String(v??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
         function escaparHTMLDecisao(v){return String(v??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
         function formatarTitulosEstruturaisDecisao(texto){
             // Destaca apenas cabeçalhos em algarismos romanos I, II ou III ligados a FUNDAMENTAÇÃO/DISPOSITIVO.
@@ -1850,7 +1851,7 @@ Registre aqui observações que deverão constar no relatório PDF."></textarea>
                 return {...c,candidatos,encontrados};
             });
             const cards=resultadoContratosAtual.map(c=>`<div class="consig-contract-card"><div class="contract-number">Contrato ${c.numero}</div><div class="metric"><span>Parcela mensal</span><strong>${formatarMoedaBR(c.parcela)}</strong></div><div class="metric"><span>Período</span><strong>${c.inicio} a ${c.fim}</strong></div><div class="metric"><span>Rubrica 216 no período</span><strong>${c.candidatos.length}</strong></div><div class="metric"><span>Correspondências exatas</span><strong>${c.encontrados.length}</strong></div></div>`).join('');
-            resumo.innerHTML=`<div class="consig-result-header"><div><h3>Resultado do cruzamento</h3><p>Titular: ${nomesDocumentosConsig.hiscns||nomesDocumentosConsig.hiscre||'não identificado'}</p></div></div><div class="consig-contract-cards">${cards}</div>`;
+            resumo.innerHTML=`<div class="consig-result-header"><div><h3>Resultado do cruzamento</h3><p>Titular: ${escaparHTML(nomesDocumentosConsig.hiscns||nomesDocumentosConsig.hiscre||'não identificado')}</p></div></div><div class="consig-contract-cards">${cards}</div>`;
             renderizarMatrizContratos();
         }
         function renderizarMatrizContratos(){
@@ -1876,9 +1877,9 @@ Registre aqui observações que deverão constar no relatório PDF."></textarea>
             const totaisHtml=totais.map(v=>`<td><strong>${formatarMoedaBR(v)}</strong></td>`).join('');
             const totalGeral=totais.reduce((a,b)=>a+b,0);
             const semCorrespondencia=resultadoContratosAtual.filter(c=>!c.encontrados.length);
-            const manual=semCorrespondencia.map(c=>c.candidatos.map(r=>`<tr><td>${c.numero}</td><td>${r.pagina}</td><td>${r.competencia}</td><td>${formatarMoedaBR(r.valor)}</td><td>${formatarMoedaBR(r.valor-c.parcela)}</td></tr>`).join('')).join('');
+            const manual=semCorrespondencia.map(c=>c.candidatos.map(r=>`<tr><td>${escaparHTML(c.numero)}</td><td>${r.pagina}</td><td>${escaparHTML(r.competencia)}</td><td>${formatarMoedaBR(r.valor)}</td><td>${formatarMoedaBR(r.valor-c.parcela)}</td></tr>`).join('')).join('');
             const manualHtml=semCorrespondencia.length?`<div class="warning-box" style="margin-top:18px"><strong>Conferência manual</strong><br>Os contratos abaixo não tiveram correspondência exata. Os lançamentos da rubrica 216 dentro do período são listados sem atribuição automática.</div><div style="overflow-x:auto"><table class="data-table"><thead><tr><th>Contrato</th><th>Página</th><th>Competência</th><th>Valor HISCRE</th><th>Diferença para parcela</th></tr></thead><tbody>${manual||'<tr><td colspan="5">Nenhum lançamento da rubrica 216 no período.</td></tr>'}</tbody></table></div>`:'';
-            out.innerHTML=`<div class="consig-result-header"><div><h3>Parcelas localizadas por competência</h3><p>${competencias.length} competências com correspondência exata • páginas de origem indicadas em cada lançamento</p></div><button type="button" class="btn consig-copy-btn" onclick="copiarMatrizContratosExcel()">⧉ Copiar tabela para Excel</button></div><div class="consig-table-wrap"><table class="consig-matrix"><thead><tr><th>Competência</th>${resultadoContratosAtual.map(c=>`<th>${c.numero}<br><small>Parcela ${formatarMoedaBR(c.parcela)}</small></th>`).join('')}${somar?'<th>Total por competência</th>':''}</tr></thead><tbody>${linhas}<tr><td>Total no período</td>${totaisHtml}${somar?`<td>${formatarMoedaBR(totalGeral)}</td>`:''}</tr></tbody></table></div>${manualHtml}`;
+            out.innerHTML=`<div class="consig-result-header"><div><h3>Parcelas localizadas por competência</h3><p>${competencias.length} competências com correspondência exata • páginas de origem indicadas em cada lançamento</p></div><button type="button" class="btn consig-copy-btn" onclick="copiarMatrizContratosExcel()">⧉ Copiar tabela para Excel</button></div><div class="consig-table-wrap"><table class="consig-matrix"><thead><tr><th>Competência</th>${resultadoContratosAtual.map(c=>`<th>${escaparHTML(c.numero)}<br><small>Parcela ${formatarMoedaBR(c.parcela)}</small></th>`).join('')}${somar?'<th>Total por competência</th>':''}</tr></thead><tbody>${linhas}<tr><td>Total no período</td>${totaisHtml}${somar?`<td>${formatarMoedaBR(totalGeral)}</td>`:''}</tr></tbody></table></div>${manualHtml}`;
             document.getElementById('relatorioContratoAcoes').style.display='block';
         }
         async function copiarMatrizContratosExcel(){
@@ -2020,8 +2021,8 @@ Registre aqui observações que deverão constar no relatório PDF."></textarea>
                 const row = tbody.insertRow();
                 row.innerHTML = `
                     <td><strong>${code}</strong></td>
-                    <td>${data.descricao_doc}</td>
-                    <td>${data.descricao_ref}</td>
+                    <td>${escaparHTML(data.descricao_doc)}</td>
+                    <td>${escaparHTML(data.descricao_ref)}</td>
                     <td><span class="badge badge-success">${data.ocorrencias}</span></td>
                 `;
             });
@@ -2188,11 +2189,11 @@ Registre aqui observações que deverão constar no relatório PDF."></textarea>
                     const row = tbody.insertRow();
                     row.innerHTML = `
                         <td>${d.pagina}</td>
-                        <td>${d.competencia}</td>
-                        <td><strong>${d.rubrica}</strong></td>
-                        <td>${d.descricao}</td>
+                        <td>${escaparHTML(d.competencia)}</td>
+                        <td><strong>${escaparHTML(d.rubrica)}</strong></td>
+                        <td>${escaparHTML(d.descricao)}</td>
                         <td style="white-space: nowrap; text-align: right; font-variant-numeric: tabular-nums;">${formatarMoedaBR(d.valorNumero)}</td>
-                        <td><span class="badge ${statusClass}">${d.status}</span></td>
+                        <td><span class="badge ${statusClass}">${escaparHTML(d.status)}</span></td>
                     `;
                 });
             }

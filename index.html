@@ -820,7 +820,10 @@ Registre aqui observações que deverão constar no relatório PDF."></textarea>
     </div>
 
     <script>
-        pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+        // A interface deve continuar funcional mesmo se a biblioteca PDF.js não carregar.
+        if (window.pdfjsLib && window.pdfjsLib.GlobalWorkerOptions) {
+            window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+        }
 
         const descricoesRubricas = {
             "101": "VALOR TOTAL DE MR DO PERÍODO", "103": "Abono do Governo Federal", "104": "VALOR DO DÉCIMO-TERCEIRO SALÁRIO",

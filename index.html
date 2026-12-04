@@ -1153,6 +1153,7 @@ Registre aqui observações que deverão constar no relatório PDF."></textarea>
                     objDadosPDF.periodoFinal = '';
                 }
 
+                if (typeof pdf.cleanup === 'function') pdf.cleanup();
                 objDadosPDF.nbs = [...new Set(objDadosPDF.nbs)];
                 if (objDadosPDF.nome) document.getElementById('nomeAutor').value = objDadosPDF.nome;
 
@@ -1472,7 +1473,9 @@ Registre aqui observações que deverão constar no relatório PDF."></textarea>
                 const page = await pdf.getPage(n);
                 const tc = await page.getTextContent();
                 paginas.push(textoItensPDF(tc.items));
+                if (typeof page.cleanup === 'function') page.cleanup();
             }
+            if (typeof pdf.cleanup === 'function') pdf.cleanup();
             return paginas;
         }
         function normalizarContrato(v) { return String(v || '').replace(/\D/g, ''); }
@@ -1722,6 +1725,9 @@ Registre aqui observações que deverão constar no relatório PDF."></textarea>
         }
         function fecharModalNomeDecisao(){const modal=document.getElementById('modalNomeDecisao');modal.classList.remove('show');modal.setAttribute('aria-hidden','true');}
         function escaparHTML(v){return String(v??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
+        // Neutraliza conteúdo de documentos antes de abrir CSV/Excel, evitando fórmulas injetadas.
+        function protegerCampoPlanilha(v){const t=String(v??'').replace(/[\t\r\n]/g,' ').trim();return /^[\s]*[=+\-@\u0009\u000D]/.test(t)?`'${t}`:t;}
+        function campoCSV(v){const t=protegerCampoPlanilha(v).replace(/"/g,'""');return `"${t}"`;}
         function escaparHTMLDecisao(v){return String(v??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
         function formatarTitulosEstruturaisDecisao(texto){
             // Destaca apenas cabeçalhos em algarismos romanos I, II ou III ligados a FUNDAMENTAÇÃO/DISPOSITIVO.
@@ -1901,7 +1907,7 @@ Registre aqui observações que deverão constar no relatório PDF."></textarea>
 
             const escapeHtml=v=>String(v??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
             const html='<table border="1" cellpadding="4" cellspacing="0"><tbody>'+linhas.map((linha,i)=>'<tr>'+linha.map(c=>i===0?`<th>${escapeHtml(c)}</th>`:`<td>${escapeHtml(c)}</td>`).join('')+'</tr>').join('')+'</tbody></table>';
-            const tsv=linhas.map(l=>l.join('\t')).join('\r\n');
+            const tsv=linhas.map(l=>l.map(protegerCampoPlanilha).join('\t')).join('\r\n');
             let copiado=false;
             try{
                 if(navigator.clipboard && window.ClipboardItem){
@@ -2219,10 +2225,7 @@ Registre aqui observações que deverão constar no relatório PDF."></textarea>
 
             if (dataExibida.length === 0) return;
 
-            const limparCampoExcel = (valor) => String(valor ?? '')
-                .replace(/\t/g, ' ')
-                .replace(/\r?\n/g, ' ')
-                .trim();
+            const limparCampoExcel = (valor) => protegerCampoPlanilha(valor);
 
             // Cabeçalho + todas as colunas da tabela, separados por TAB.
             // O valor monetário permanece no padrão brasileiro, sem "R$",
@@ -2324,10 +2327,9 @@ Registre aqui observações que deverão constar no relatório PDF."></textarea>
 
         function exportToCSV() {
             if (Object.keys(objDadosPDF.rubricasUnicas).length === 0) return;
-            let csv = 'Rubrica;Descrição no Documento;Descrição de Referência;Ocorrências\n';
-            Object.entries(objDadosPDF.rubricasUnicas).forEach(([code, data]) => {
-                csv += `${code};"${data.descricao_doc}";"${data.descricao_ref}";${data.ocorrencias}\n`;
-            });
+            const linhas = [['Rubrica','Descrição no Documento','Descrição de Referência','Ocorrências']];
+            Object.entries(objDadosPDF.rubricasUnicas).forEach(([code, data]) => linhas.push([code,data.descricao_doc,data.descricao_ref,data.ocorrencias]));
+            const csv = linhas.map(linha=>linha.map(campoCSV).join(';')).join('\r\n')+'\r\n';
             downloadFile(csv, 'analise_rubricas_unicas.csv', 'text/csv');
         }
 
@@ -2355,12 +2357,13 @@ Registre aqui observações que deverão constar no relatório PDF."></textarea>
             let dataExportar = currentFilter === 'all' ? dadosFiltradosBuscador : dadosFiltradosBuscador.filter(d => d.status === currentFilter);
             if (dataExportar.length === 0) return;
 
-            let csv = 'Página;Competência;Rubrica;Descrição;Valor (R$);Status\n';
+            const linhas = [['Página','Competência','Rubrica','Descrição','Valor (R$)','Status']];
             dataExportar.forEach(d => {
-                let valorNumerico = Number.isFinite(d.valorNumero) ? d.valorNumero : parseValorMonetario(d.valor);
-                let valorCSV = Number.isFinite(valorNumerico) ? valorNumerico.toFixed(2).replace('.', ',') : '0,00';
-                csv += `${d.pagina};${d.competencia};${d.rubrica};"${d.descricao}";${valorCSV};${d.status}\n`;
+                const valorNumerico = Number.isFinite(d.valorNumero) ? d.valorNumero : parseValorMonetario(d.valor);
+                const valorCSV = Number.isFinite(valorNumerico) ? valorNumerico.toFixed(2).replace('.', ',') : '0,00';
+                linhas.push([d.pagina,d.competencia,d.rubrica,d.descricao,valorCSV,d.status]);
             });
+            const csv = linhas.map(linha=>linha.map(campoCSV).join(';')).join('\r\n')+'\r\n';
             downloadFile(csv, 'busca_hiscre.csv', 'text/csv');
         }
 
@@ -2852,7 +2855,7 @@ Registre aqui observações que deverão constar no relatório PDF."></textarea>
             a.href = url;
             a.download = filename;
             a.click();
-            URL.revokeObjectURL(url);
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
         }
     </script>
 </body>

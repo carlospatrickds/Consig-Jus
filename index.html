@@ -1775,7 +1775,7 @@ Registre aqui observações que deverão constar no relatório PDF."></textarea>
             const paginas=info.paginas&&info.paginas.length?info.paginas.join(', '):'—';
             out.insertAdjacentHTML('afterbegin',`<section style="border:1px solid #d7dee8;border-left:4px solid ${cor};border-radius:10px;padding:14px 16px;margin:12px 0;background:#fff"><div style="font-size:11px;letter-spacing:.07em;font-weight:800;color:#64748b">LEITURA EXCLUSIVA DO DISPOSITIVO</div><div style="display:inline-block;margin:7px 0;padding:6px 10px;border-radius:20px;background:${fundo};color:${cor};font-weight:800;font-size:12px">${titulo}</div><div style="font-size:13px;color:#334155"><strong>Página(s):</strong> ${paginas}</div><blockquote style="margin:9px 0 0;padding:9px 12px;border-left:3px solid #cbd5e1;background:#f8fafc;color:#334155;font-size:13px;line-height:1.5">${formatarTitulosEstruturaisDecisao(info.trecho)}</blockquote><div style="font-size:11px;color:#64748b;margin-top:8px">Esta indicação considera somente o texto localizado no capítulo DISPOSITIVO. Menções à devolução em dobro na fundamentação não são usadas para esta classificação.</div></section>`);
         }
-        async function analisarDecisaoContratos(){
+        async async function analisarDecisaoContratos(){
             const file=document.getElementById('decisaoInput').files[0];
             const status=document.getElementById('decisaoStatus');
             const out=document.getElementById('decisaoResultados');
